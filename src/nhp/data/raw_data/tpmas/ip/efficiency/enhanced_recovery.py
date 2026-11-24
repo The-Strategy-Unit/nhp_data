@@ -51,41 +51,41 @@ def _enhanced_recovery(*args, sex="[12]"):
     )
 
 
-@efficiency_tpma()
+@efficiency_tpma("IP-EF-010")
 def _enhanced_recovery_bladder():
     return _enhanced_recovery("M34")
 
 
-@efficiency_tpma()
+@efficiency_tpma("IP-EF-011")
 def _enhanced_recovery_breast():
     return _enhanced_recovery("B2[789]")
 
 
-@efficiency_tpma()
+@efficiency_tpma("IP-EF-012")
 def _enhanced_recovery_colectomy():
     return _enhanced_recovery("H(0[5-9]|10)")
 
 
-@efficiency_tpma()
+@efficiency_tpma("IP-EF-013")
 def _enhanced_recovery_hip():
     return _enhanced_recovery("W(3[789]|4[678]|9[345])")
 
 
-@efficiency_tpma()
+@efficiency_tpma("IP-EF-014")
 def _enhanced_recovery_hysterectomy():
     return _enhanced_recovery("Q0[78]", sex="2")
 
 
-@efficiency_tpma()
+@efficiency_tpma("IP-EF-015")
 def _enhanced_recovery_knee():
     return _enhanced_recovery("W4[012]1")
 
 
-@efficiency_tpma()
+@efficiency_tpma("IP-EF-016")
 def _enhanced_recovery_prostate():
     return _enhanced_recovery("M61", "1")
 
 
-@efficiency_tpma()
+@efficiency_tpma("IP-EF-017")
 def _enhanced_recovery_rectum():
     return _enhanced_recovery("H33[^7]")

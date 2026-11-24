@@ -31,7 +31,7 @@ from nhp.data.raw_data.tpmas.reference_data import get_reference_file_path
 from nhp.data.table_names import table_names
 
 
-@activity_avoidance_tpma()
+@activity_avoidance_tpma("IP-AA-029")
 def _smoking():
     spark = get_spark()
 

@@ -61,11 +61,11 @@ def _excess_beddays(group):
     )
 
 
-@efficiency_tpma()
+@efficiency_tpma("IP-EF-018")
 def _excess_beddays_elective():
     return _excess_beddays("elective")
 
 
-@efficiency_tpma()
+@efficiency_tpma("IP-EF-019")
 def _excess_beddays_emergency():
     return _excess_beddays("emergency")

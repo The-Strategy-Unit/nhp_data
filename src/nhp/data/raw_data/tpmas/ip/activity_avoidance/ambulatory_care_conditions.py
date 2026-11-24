@@ -72,7 +72,7 @@ from nhp.data.raw_data.tpmas.ip.hes_datasets import (
 )
 
 
-@activity_avoidance_tpma()
+@activity_avoidance_tpma("IP-AA-004")
 def _ambulatory_care_conditions_acute():
     cellulitis = nhp_apc.admission_has(
         primary_diagnosis, "L(0([34]|8[089])|88X|980)"
@@ -109,7 +109,7 @@ def _ambulatory_care_conditions_acute():
     )
 
 
-@activity_avoidance_tpma()
+@activity_avoidance_tpma("IP-AA-005")
 def _ambulatory_care_conditions_chronic():
     def df(*args):
         return nhp_apc.admission_has(primary_diagnosis, *args)  # ty: ignore[call-non-callable]
@@ -145,7 +145,7 @@ def _ambulatory_care_conditions_chronic():
     )
 
 
-@activity_avoidance_tpma()
+@activity_avoidance_tpma("IP-AA-006")
 def _ambulatory_care_conditions_vaccine_preventable():
     def df(*args):
         return nhp_apc.admission_has(any_diagnosis, *args)  # ty: ignore[call-non-callable]

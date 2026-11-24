@@ -116,7 +116,7 @@ def _tonsillectomy():
     )
 
 
-@activity_avoidance_tpma()
+@activity_avoidance_tpma("IP-AA-010")
 def _evidence_based_interventions_ent():
     return evidence_based_interventions(
         _adenoids,

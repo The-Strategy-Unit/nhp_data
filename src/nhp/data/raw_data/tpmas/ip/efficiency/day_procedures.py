@@ -121,21 +121,21 @@ def _day_procedures(day_procedure_type):
     )
 
 
-@efficiency_tpma()
+@efficiency_tpma("IP-EF-007")
 def _day_procedures_usually_dc():
     return _day_procedures("usually_dc")
 
 
-@efficiency_tpma()
+@efficiency_tpma("IP-EF-008")
 def _day_procedures_usually_op():
     return _day_procedures("usually_op")
 
 
-@efficiency_tpma()
+@efficiency_tpma("IP-EF-005")
 def _day_procedures_occasionally_dc():
     return _day_procedures("occasionally_dc")
 
 
-@efficiency_tpma()
+@efficiency_tpma("IP-EF-006")
 def _day_procedures_occasionally_op():
     return _day_procedures("occasionally_op")

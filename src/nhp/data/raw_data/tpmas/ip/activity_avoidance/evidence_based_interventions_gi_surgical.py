@@ -59,7 +59,7 @@ def _endoscopy():
     )  # ty: ignore[call-non-callable]
 
 
-@activity_avoidance_tpma()
+@activity_avoidance_tpma("IP-AA-012")
 def _evidence_based_interventions_gi_surgical():
     return evidence_based_interventions(
         _colonoscopy,

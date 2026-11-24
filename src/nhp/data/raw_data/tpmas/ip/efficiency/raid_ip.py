@@ -17,7 +17,7 @@ from nhp.data.raw_data.tpmas import efficiency_tpma
 from nhp.data.raw_data.tpmas.ip.hes_datasets import any_diagnosis, nhp_apc
 
 
-@efficiency_tpma()
+@efficiency_tpma("IP-EF-024")
 def _raid_ip():
     return (
         nhp_apc.admission_has(any_diagnosis, "F")  # ty: ignore[call-non-callable]

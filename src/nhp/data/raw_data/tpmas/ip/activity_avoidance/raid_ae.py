@@ -24,7 +24,7 @@ from nhp.data.raw_data.tpmas.ip.hes_datasets import (
 )
 
 
-@activity_avoidance_tpma()
+@activity_avoidance_tpma("IP-AA-027")
 def _raid_ae():
     return (
         nhp_apc.admission_has(primary_diagnosis, "F")  # ty: ignore[call-non-callable]

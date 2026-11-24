@@ -32,8 +32,11 @@ class TPMA:
     Should be created by decorating a function that generates a TPMA DataFrame with @TPMA.
     """
 
-    def __init__(self, tpma_type: TPMAType, tpma_name: str, definition: DataFrame):
+    def __init__(
+        self, tpma_type: TPMAType, tpma_code: str, tpma_name: str, definition: DataFrame
+    ):
         self.tpma_type = tpma_type
+        self.tpma_code = tpma_code
         self.tpma_name = tpma_name
         self._definition = definition
         self.spark = get_spark()
@@ -46,16 +49,17 @@ class TPMA:
         return str(self)
 
     def __str__(self):
-        return f"TPMA: {self.tpma_name} ({self.tpma_type})"
+        return f"TPMA: {self.tpma_code} ({self.tpma_name} - {self.tpma_type})"
 
     def save(self) -> None:
         """Save the TPMA"""
-        print(f"Saving TPMA: {self.tpma_name} ({self.tpma_type})")
+        print(f"Saving {self!s}")
 
         # get the TPMAs we want to insert
         source = (
             self.get()
             .withColumn("type", F.lit(self.tpma_type.value))
+            .withColumn("tpma_code", F.lit(self.tpma_code))
             .withColumn("strategy", F.lit(self.tpma_name))
         )
 
@@ -78,7 +82,7 @@ class TPMA:
                         "source.provider = target.provider",
                         "source.epikey = target.epikey",
                         "source.type = target.type",
-                        "source.strategy = target.strategy",
+                        "source.tpma_code = target.tpma_code",
                     ]
                 ),
             )
@@ -90,7 +94,7 @@ class TPMA:
             .whenNotMatchedBySourceDelete(
                 condition=" and ".join(
                     [
-                        f"target.strategy = '{self.tpma_name}'",
+                        f"target.tpma_code = '{self.tpma_code}'",
                         f"target.type = '{self.tpma_type.value}'",
                     ]
                 )
@@ -99,13 +103,15 @@ class TPMA:
         )
 
 
-def tpma(tpma_type: TPMAType, tpma_name: str | None = None):
+def tpma(tpma_type: TPMAType, tpma_code: str, tpma_name: str | None = None):
     """TPMA Decorator
 
     A decorator to use for functions that generate a TPMA DataFrame
 
     :param tpma_type: The type of TPMA
     :type tpma_type: TPMAType
+    :param tpma_code: The TPMA code
+    :type tpma_code: str
     :param tpma_name: The name of the TPMA, defaults to None
     :type tpma_name: str, optional
     """
@@ -115,12 +121,12 @@ def tpma(tpma_type: TPMAType, tpma_name: str | None = None):
         if tpma_name is None:
             tpma_name = func.__name__.lstrip("_")
 
-        m = TPMA(tpma_type, tpma_name, func())
+        m = TPMA(tpma_type, tpma_code, tpma_name, func())
 
-        if tpma_name in __registered_TPMAs[tpma_type]:
-            raise DuplicateTPMAError(f"duplicate TPMA: {tpma_name} ({tpma_type})")
+        if tpma_code in __registered_TPMAs[tpma_code]:
+            raise DuplicateTPMAError(f"duplicate {m!s}")
 
-        __registered_TPMAs[tpma_type][tpma_name] = m
+        __registered_TPMAs[tpma_type][tpma_code] = m
 
         def wrapper():
             return m
@@ -130,14 +136,14 @@ def tpma(tpma_type: TPMAType, tpma_name: str | None = None):
     return decorator
 
 
-def activity_avoidance_tpma(tpma_name: str | None = None):
+def activity_avoidance_tpma(tpma_code: str, tpma_name: str | None = None):
     """Activity Avoidance TPMA Decorator"""
-    return tpma(TPMAType.ACTIVITY_AVOIDANCE, tpma_name)
+    return tpma(TPMAType.ACTIVITY_AVOIDANCE, tpma_code, tpma_name)
 
 
-def efficiency_tpma(tpma_name: str | None = None):
+def efficiency_tpma(tpma_code: str, tpma_name: str | None = None):
     """Efficiency TPMA Decorator"""
-    return tpma(TPMAType.EFFICIENCY, tpma_name)
+    return tpma(TPMAType.EFFICIENCY, tpma_code, tpma_name)
 
 
 class DuplicateTPMAError(Exception):

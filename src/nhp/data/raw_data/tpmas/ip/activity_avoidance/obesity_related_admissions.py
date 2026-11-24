@@ -22,7 +22,7 @@ from nhp.data.raw_data.tpmas.ip.hes_datasets import diagnoses, nhp_apc
 from nhp.data.raw_data.tpmas.reference_data import get_reference_file_path
 
 
-@activity_avoidance_tpma()
+@activity_avoidance_tpma("IP-AA-026")
 def _obesity_related_admissions():
     spark = get_spark()
     filename = get_reference_file_path("obesity_attributable_fractions.csv")

@@ -47,7 +47,7 @@ def _varicose_vein():
     )
 
 
-@activity_avoidance_tpma()
+@activity_avoidance_tpma("IP-AA-015")
 def _evidence_based_interventions_vascular_varicose_veins():
     return evidence_based_interventions(
         _varicose_vein,

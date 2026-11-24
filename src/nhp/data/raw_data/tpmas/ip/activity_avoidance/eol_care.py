@@ -34,11 +34,11 @@ def _eol_care(min_speldur, max_speldur):
     )
 
 
-@activity_avoidance_tpma()
+@activity_avoidance_tpma("IP-AA-008")
 def _eol_care_2_days():
     return _eol_care(0, 2)
 
 
-@activity_avoidance_tpma()
+@activity_avoidance_tpma("IP-AA-009")
 def _eol_care_3_to_14_days():
     return _eol_care(3, 14)

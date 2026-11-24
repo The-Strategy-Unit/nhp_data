@@ -28,7 +28,7 @@ from nhp.data.raw_data.tpmas import activity_avoidance_tpma
 from nhp.data.raw_data.tpmas.ip.hes_datasets import nhp_apc
 
 
-@activity_avoidance_tpma()
+@activity_avoidance_tpma("IP-AA-007")
 def _cancelled_operations():
     return (
         nhp_apc.filter(F.col("admimeth").rlike("^1[123]"))

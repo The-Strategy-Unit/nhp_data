@@ -56,7 +56,7 @@ def _medicines_related_admissions_implicit(primary_diags, secondary_diags):
     )
 
 
-@activity_avoidance_tpma()
+@activity_avoidance_tpma("IP-AA-021")
 def _medicines_related_admissions_explicit():
     return (
         nhp_apc.filter(F.col("admimeth").rlike("^2"))
@@ -66,28 +66,34 @@ def _medicines_related_admissions_explicit():
     )
 
 
-@activity_avoidance_tpma("medicines_related_admissions_implicit_anti-diabetics")
+@activity_avoidance_tpma(
+    "IP-AA-022", "medicines_related_admissions_implicit_anti-diabetics"
+)
 def _medicines_related_admissions_implicit_anti_diabetics():
     return _medicines_related_admissions_implicit(
         ["E(16[012]|781)", "R(55X|739)", "T383"], ["E1[0-4]"]
     )
 
 
-@activity_avoidance_tpma()
-def _medicines_related_admissions_implicit_benzodiasepines():
+@activity_avoidance_tpma(
+    "IP-AA-023", "medicines_related_admissions_implicit_benzodiasepines"
+)
+def _medicines_related_admissions_implicit_benzodiazepines():
     return _medicines_related_admissions_implicit(
         ["R55X", "S(060|52[0-8]|628|720)", "W"], ["F"]
     )
 
 
-@activity_avoidance_tpma()
-def _medicines_related_admissions_implicit_diurectics():
+@activity_avoidance_tpma(
+    "IP-AA-024", "medicines_related_admissions_implicit_diurectics"
+)
+def _medicines_related_admissions_implicit_diuretics():
     return _medicines_related_admissions_implicit(
         ["E8(6X|7[56])", "I4(70|9[89])", "R5(5X|71)"], ["I1(0X|[12][09]|3[01239]|50)"]
     )
 
 
-@activity_avoidance_tpma()
+@activity_avoidance_tpma("IP-AA-025")
 def _medicines_related_admissions_implicit_nsaids():
     return _medicines_related_admissions_implicit(
         ["E87[56]", "I50[019]", "K(25[059]|922)", "R10[34]"],

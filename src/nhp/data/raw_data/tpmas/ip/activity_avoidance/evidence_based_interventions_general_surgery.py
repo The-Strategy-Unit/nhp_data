@@ -88,7 +88,7 @@ def _hernia():
     )
 
 
-@activity_avoidance_tpma()
+@activity_avoidance_tpma("IP-AA-011")
 def _evidence_based_interventions_general_surgery():
     return evidence_based_interventions(
         _appendectomy, _cholecystectomy, _haemorrhoid, _hernia

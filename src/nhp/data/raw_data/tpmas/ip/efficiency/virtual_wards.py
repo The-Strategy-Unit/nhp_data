@@ -18,11 +18,11 @@ from nhp.data.raw_data.tpmas import efficiency_tpma
 from nhp.data.raw_data.tpmas.ip.shared import virtual_wards
 
 
-@efficiency_tpma()
+@efficiency_tpma("IP-EF-026")
 def _virtual_wards_efficiencies_ari():
     return virtual_wards.ari()
 
 
-@efficiency_tpma()
+@efficiency_tpma("IP-EF-027")
 def _virtual_wards_efficiencies_heart_failure():
     return virtual_wards.heart_failure()

@@ -18,7 +18,7 @@ from nhp.data.raw_data.tpmas.ip.hes_datasets import nhp_apc
 from nhp.data.table_names import table_names
 
 
-@activity_avoidance_tpma("readmission_within_28_days")
+@activity_avoidance_tpma("IP-AA-028", "readmission_within_28_days")
 def _readmission_within_28_days():
     # join the apc dataset to itself, such that:
     # 1. the person id matches on both sides

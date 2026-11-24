@@ -251,7 +251,7 @@ def _vertebral_augmentation():
     )
 
 
-@activity_avoidance_tpma()
+@activity_avoidance_tpma("IP-AA-013")
 def _evidence_based_interventions_msk():
     return evidence_based_interventions(
         _arthroscopic_meniscal_tear,

@@ -42,7 +42,7 @@ from nhp.data.raw_data.tpmas.reference_data import load_json
 from nhp.data.table_names import table_names
 
 
-@activity_avoidance_tpma()
+@activity_avoidance_tpma("IP_AA-003")
 def _alcohol_wholly_attributable():
     diag_codes = [
         "E244",
@@ -126,11 +126,11 @@ def _alcohol_partially_attributable(condition_group):
     )
 
 
-@activity_avoidance_tpma()
+@activity_avoidance_tpma("IP-AA-002")
 def _alcohol_partially_attributable_chronic():
     return _alcohol_partially_attributable("chronic")
 
 
-@activity_avoidance_tpma()
+@activity_avoidance_tpma("IP-AA-001")
 def _alcohol_partially_attributable_acute():
     return _alcohol_partially_attributable("acute")

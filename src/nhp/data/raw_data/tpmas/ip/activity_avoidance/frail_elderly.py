@@ -125,7 +125,7 @@ def _frail_elderly():
     )
 
 
-@activity_avoidance_tpma()
+@activity_avoidance_tpma("IP-AA-018")
 def _frail_elderly_intermediate():
     return (
         _frail_elderly()
@@ -136,7 +136,7 @@ def _frail_elderly_intermediate():
     )
 
 
-@activity_avoidance_tpma()
+@activity_avoidance_tpma("IP-AA-017")
 def _frail_elderly_high():
     return (
         _frail_elderly()

@@ -16,7 +16,7 @@ from nhp.data.raw_data.tpmas import efficiency_tpma
 from nhp.data.raw_data.tpmas.ip.hes_datasets import nhp_apc
 
 
-@efficiency_tpma()
+@efficiency_tpma("IP-EF-025")
 def _stroke_early_supported_discharge():
     return (
         nhp_apc.filter(F.col("admimeth").rlike("^2"))

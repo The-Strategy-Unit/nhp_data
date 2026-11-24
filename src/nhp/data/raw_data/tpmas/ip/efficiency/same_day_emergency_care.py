@@ -88,21 +88,21 @@ def _same_day_emergency_care(group):
     )
 
 
-@efficiency_tpma()
+@efficiency_tpma("IP-EF-029")
 def _same_day_emergency_care_low():
     return _same_day_emergency_care("low")
 
 
-@efficiency_tpma()
+@efficiency_tpma("IP-EF-030")
 def _same_day_emergency_care_moderate():
     return _same_day_emergency_care("moderate")
 
 
-@efficiency_tpma()
+@efficiency_tpma("IP-EF-028")
 def _same_day_emergency_care_high():
     return _same_day_emergency_care("high")
 
 
-@efficiency_tpma()
+@efficiency_tpma("IP-EF-031")
 def _same_day_emergency_care_very_high():
     return _same_day_emergency_care("very high")

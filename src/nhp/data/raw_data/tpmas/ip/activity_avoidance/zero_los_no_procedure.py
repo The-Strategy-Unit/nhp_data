@@ -29,11 +29,11 @@ def _zero_los(age_filter):
     )
 
 
-@activity_avoidance_tpma()
+@activity_avoidance_tpma("IP-AA-032")
 def _zero_los_no_procedure_adult():
     return _zero_los(F.col("age") >= 18)
 
 
-@activity_avoidance_tpma()
+@activity_avoidance_tpma("IP-AA-033")
 def _zero_los_no_procedure_child():
     return _zero_los(F.col("age") < 18)

@@ -61,7 +61,7 @@ def _implicit_tendency_to_fall():
     return nhp_apc.admission_has(primary_diagnosis, "R296")  # ty: ignore[call-non-callable]
 
 
-@activity_avoidance_tpma()
+@activity_avoidance_tpma("IP-AA-016")
 def _falls_related_admissions():
     dfs = [_explicit_fractures(), _implicit_fractures(), _implicit_tendency_to_fall()]
     return (

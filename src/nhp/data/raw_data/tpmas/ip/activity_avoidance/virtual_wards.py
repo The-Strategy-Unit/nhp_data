@@ -23,11 +23,11 @@ from nhp.data.raw_data.tpmas import activity_avoidance_tpma
 from nhp.data.raw_data.tpmas.ip.shared import virtual_wards
 
 
-@activity_avoidance_tpma()
+@activity_avoidance_tpma("IP-AA-030")
 def _virtual_wards_activity_avoidance_ari():
     return virtual_wards.ari()
 
 
-@activity_avoidance_tpma()
+@activity_avoidance_tpma("IP-AA-031")
 def _virtual_wards_activity_avoidance_heart_failure():
     return virtual_wards.heart_failure()

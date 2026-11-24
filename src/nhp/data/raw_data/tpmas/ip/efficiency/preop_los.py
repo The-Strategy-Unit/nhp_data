@@ -30,11 +30,11 @@ def _preop_los(days):
     )
 
 
-@efficiency_tpma("pre-op_los_1-day")
+@efficiency_tpma("IP-EF-022")
 def _preop_los_1_day():
     return _preop_los(1)
 
 
-@efficiency_tpma("pre-op_los_2-day")
+@efficiency_tpma("IP-EF-023", "pre-op_los_2-day")
 def _preop_los_2_day():
     return _preop_los(2)
