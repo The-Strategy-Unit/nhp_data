@@ -3,7 +3,7 @@
 from pyspark.sql import DataFrame, SparkSession, Window
 from pyspark.sql import functions as F
 
-from nhp.data.inputs_data.op import get_op_mitigators
+from nhp.data.inputs_data.op import get_op_tpmas
 from nhp.data.table_names import table_names
 
 
@@ -26,7 +26,7 @@ def get_op_diagnoses(spark: SparkSession, geography_column: str) -> DataFrame:
     diags_w = Window.partitionBy("fyear", geography_column, "strategy")
 
     return (
-        get_op_mitigators(spark)
+        get_op_tpmas(spark)
         .filter(F.col("n") > 0)
         .join(diags, ["attendkey", "fyear"])
         .groupBy("fyear", geography_column, "strategy", "diagnosis")

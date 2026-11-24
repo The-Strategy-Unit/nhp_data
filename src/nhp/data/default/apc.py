@@ -6,7 +6,7 @@ from nhp.data.table_names import table_names
 
 
 def main() -> None:
-    """Main method to create the default APC and APC mitigators views."""
+    """Main method to create the default APC and APC tpmas views."""
     spark = get_spark()
     dbutils = DBUtils(spark)
 
@@ -17,7 +17,7 @@ def main() -> None:
     )
     create_default_view(
         spark,
-        table_names.raw_data_apc_mitigators,
-        table_names.default_apc_mitigators,
+        table_names.raw_data_apc_tpmas,
+        table_names.default_apc_tpmas,
         object_owner_group,
     )

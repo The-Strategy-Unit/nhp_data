@@ -56,8 +56,8 @@ def get_ip_activity_avoidance_rates(
         get_ip_age_sex_data(spark, geography_column)
         .filter(
             (F.col("type") == "activity_avoidance")
-            # sdec is technically an efficiency mitigator, but behaves like an
-            # activity avoidance mitigator
+            # sdec is technically an efficiency tpma, but behaves like an
+            # activity avoidance tpma
             | F.col("strategy").startswith("same_day_emergency_care_")
         )
         .drop("speldur")
@@ -83,7 +83,7 @@ def get_ip_mean_los(spark: SparkSession, geography_column: str) -> DataFrame:
 
     df = get_ip_age_sex_data(spark, geography_column)
 
-    mean_los_reduction_mitigators = [
+    mean_los_reduction_tpmas = [
         "emergency_elderly",
         "enhanced_recovery_bladder",
         "enhanced_recovery_breast",
@@ -104,7 +104,7 @@ def get_ip_mean_los(spark: SparkSession, geography_column: str) -> DataFrame:
     ]
 
     return (
-        df.filter(F.col("strategy").isin(mean_los_reduction_mitigators))
+        df.filter(F.col("strategy").isin(mean_los_reduction_tpmas))
         .withColumnRenamed("n", "d")
         .withColumnRenamed("speldur", "n")
     )

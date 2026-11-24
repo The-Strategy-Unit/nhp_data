@@ -28,18 +28,17 @@ def get_ip_df(spark: SparkSession) -> DataFrame:
     )
 
 
-def get_ip_mitigators(spark: SparkSession) -> DataFrame:
-    """Get Inpatients Mitigators DataFrame
+def get_ip_tpmas(spark: SparkSession) -> DataFrame:
+    """Get Inpatients TPMAs DataFrame
 
     :param spark: The spark session to use
     :type spark: SparkSession
-    :return: The inpatients mitigators data
+    :return: The inpatients TPMAs data
     :rtype: DataFrame
     """
 
-    # general los needs to be union'd into the mitigators as we do not create the row in the
-    # mitigators table - they are generated at model runtime. but for inputs, we need to create
-    # them here
+    # general los needs to be union'd into the tpmas as we do not create the row in the  tpmas table
+    # - they are generated at model runtime. but for inputs, we need to create them here
     general_los_df = (
         get_ip_df(spark)
         # only include electives and emergencies (not all non-elective)
@@ -59,9 +58,9 @@ def get_ip_mitigators(spark: SparkSession) -> DataFrame:
         )
     )
 
-    mitigators_df = spark.read.table(table_names.raw_data_apc_mitigators)
+    tpmas_df = spark.read.table(table_names.raw_data_apc_tpmas)
 
-    return DataFrame.unionByName(mitigators_df, general_los_df)
+    return DataFrame.unionByName(tpmas_df, general_los_df)
 
 
 _IP_AGE_SEX_DF_CACHE = {}
@@ -87,7 +86,7 @@ def get_ip_age_sex_data(spark: SparkSession, geography_column: str) -> DataFrame
         get_ip_df(spark)
         .fillna("unknown", [geography_column])
         .join(
-            get_ip_mitigators(spark),
+            get_ip_tpmas(spark),
             [
                 "fyear",
                 "provider",  # join on "provider" column, not geography_column

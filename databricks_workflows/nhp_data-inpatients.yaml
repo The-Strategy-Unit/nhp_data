@@ -18,18 +18,18 @@ resources:
           job_cluster_key: nhp_data
           libraries:
             - whl: ../dist/*.whl
-        - task_key: nhp-raw_data-apc_mitigators
+        - task_key: nhp-raw_data-apc_tpmas
           depends_on:
             - task_key: nhp-raw_data-apc
           python_wheel_task:
             package_name: nhp_data
-            entry_point: raw_data-inpatients_mitigators
+            entry_point: raw_data-inpatients_tpmas
           job_cluster_key: nhp_data
           libraries:
             - whl: ../dist/*.whl
         - task_key: nhp-default-apc
           depends_on:
-            - task_key: nhp-raw_data-apc_mitigators
+            - task_key: nhp-raw_data-apc_tpmas
           python_wheel_task:
             package_name: nhp_data
             entry_point: default-apc

@@ -30,18 +30,18 @@ def get_ae_df(spark: SparkSession) -> DataFrame:
 
 
 @cache
-def get_ae_mitigators(spark: SparkSession) -> DataFrame:
-    """Get A&E Mitigators DataFrame
+def get_ae_tpmas(spark: SparkSession) -> DataFrame:
+    """Get A&E TPMAs DataFrame
 
     :param spark: The spark session to use
     :type spark: SparkSession
-    :return: The outpatients mitigators data
+    :return: The A&E TPMAs data
     :rtype: DataFrame
     """
 
     df = get_ae_df(spark)
 
-    def _create_mitigator(col: str, name: str) -> DataFrame:
+    def _create_tpma(col: str, name: str) -> DataFrame:
         return (
             df.withColumn("strategy", F.concat(F.lit(f"{name}_"), F.col("type")))
             .withColumn("type", F.lit("activity_avoidance"))
@@ -50,7 +50,7 @@ def get_ae_mitigators(spark: SparkSession) -> DataFrame:
         )
 
     ae_strategies = [
-        _create_mitigator(*i)
+        _create_tpma(*i)
         for i in [
             ("is_frequent_attender", "frequent_attenders"),
             ("is_left_before_treatment", "left_before_seen"),
@@ -82,7 +82,7 @@ def get_ae_age_sex_data(spark: SparkSession, geography_column: str) -> DataFrame
     logger.info("Creating AE age sex data for %s", geography_column)
 
     _AE_AGE_SEX_DF_CACHE[geography_column] = df = (
-        get_ae_mitigators(spark)
+        get_ae_tpmas(spark)
         .fillna("unknown", [geography_column])
         .groupBy("fyear", "age", "sex", geography_column, "type", "strategy")
         .agg(F.sum("n").alias("n"), F.sum("d").alias("d"))

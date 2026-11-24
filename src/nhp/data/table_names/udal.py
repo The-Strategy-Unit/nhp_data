@@ -62,10 +62,10 @@ udal = TableNames(
     # raw data
     # --------------------------------------------------------------------------
     raw_data_apc="udal_lake_mart.newhospitalprogramme.raw_data_apc",
-    raw_data_apc_mitigators="udal_lake_mart.newhospitalprogramme.raw_data_apc_mitigators",
+    raw_data_apc_tpmas="udal_lake_mart.newhospitalprogramme.raw_data_apc_mitigators",
     raw_data_ecds="udal_lake_mart.newhospitalprogramme.raw_data_ecds",
     raw_data_opa="udal_lake_mart.newhospitalprogramme.raw_data_opa",
-    raw_data_opa_mitigators="udal_lake_mart.newhospitalprogramme.raw_data_opa_mitigators",
+    raw_data_opa_tpmas="udal_lake_mart.newhospitalprogramme.raw_data_opa_mitigators",
     # --------------------------------------------------------------------------
     # aggregated data
     # --------------------------------------------------------------------------
@@ -80,7 +80,7 @@ udal = TableNames(
     # default data
     # --------------------------------------------------------------------------
     default_apc="udal_lake_mart.newhospitalprogramme.default_apc",
-    default_apc_mitigators="udal_lake_mart.newhospitalprogramme.default_apc_mitigators",
+    default_apc_tpmas="udal_lake_mart.newhospitalprogramme.default_apc_mitigators",
     default_ecds="udal_lake_mart.newhospitalprogramme.default_ecds",
     default_opa="udal_lake_mart.newhospitalprogramme.default_opa",
     default_hsa_activity_tables_provider="udal_lake_mart.newhospitalprogramme.default_hsa_activity_tables",

@@ -16,7 +16,7 @@ def _extract_ip_tpmas(
     apc = spark.read.parquet(f"{save_path}/ip").filter(F.col("fyear") == fyear // 100)
 
     return (
-        spark.read.table(table_names.default_apc_mitigators)
+        spark.read.table(table_names.default_apc_tpmas)
         .filter(F.col("type") == tpma_type)
         .filter(F.col("fyear") == fyear)
         .drop("type", "fyear")

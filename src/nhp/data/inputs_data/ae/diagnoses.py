@@ -3,7 +3,7 @@
 from pyspark.sql import DataFrame, SparkSession, Window
 from pyspark.sql import functions as F
 
-from nhp.data.inputs_data.ae import get_ae_mitigators
+from nhp.data.inputs_data.ae import get_ae_tpmas
 
 
 def get_ae_diagnoses(spark: SparkSession, geography_column: str) -> DataFrame:
@@ -18,7 +18,7 @@ def get_ae_diagnoses(spark: SparkSession, geography_column: str) -> DataFrame:
     """
     diags_w = Window.partitionBy("fyear", geography_column, "strategy")
     return (
-        get_ae_mitigators(spark)
+        get_ae_tpmas(spark)
         .filter(F.col("n") > 0)
         .filter(F.isnotnull("primary_diagnosis"))
         .filter(F.col("primary_diagnosis") != "")

@@ -3,7 +3,7 @@
 from pyspark.sql import DataFrame, SparkSession, Window
 from pyspark.sql import functions as F
 
-from nhp.data.inputs_data.ip import get_ip_df, get_ip_mitigators
+from nhp.data.inputs_data.ip import get_ip_df, get_ip_tpmas
 from nhp.data.table_names import table_names
 
 
@@ -25,12 +25,12 @@ def get_ip_diagnoses(spark: SparkSession, geography_column: str) -> DataFrame:
 
     diags_w = Window.partitionBy("fyear", geography_column, "strategy")
 
-    mitigators = get_ip_mitigators(spark)
+    tpmas = get_ip_tpmas(spark)
 
     return (
         get_ip_df(spark)
         .join(diags, ["epikey", "fyear"])
-        .join(mitigators, ["fyear", "provider", "epikey"])
+        .join(tpmas, ["fyear", "provider", "epikey"])
         .groupBy("fyear", geography_column, "strategy", "diagnosis")
         .agg(F.sum("sample_rate").alias("n"))
         .withColumn("total", F.sum("n").over(diags_w))

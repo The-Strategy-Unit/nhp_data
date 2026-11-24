@@ -30,16 +30,16 @@ def get_op_df(spark: SparkSession) -> DataFrame:
 
 
 @cache
-def get_op_mitigators(spark: SparkSession) -> DataFrame:
-    """Get Outpatients Mitigators DataFrame
+def get_op_tpmas(spark: SparkSession) -> DataFrame:
+    """Get Outpatients TPMAs DataFrame
 
     :param spark: The spark session to use
     :type spark: SparkSession
-    :return: The outpatients mitigators data
+    :return: The outpatients TPMAs data
     :rtype: DataFrame
     """
     # get the op data, but immediately remove any maternity rows. they aren't intended to be used
-    # for these mitigators
+    # for these tpmas
     df = get_op_df(spark).filter(F.col("group") != "maternity")
 
     op_strategies = [
@@ -99,7 +99,7 @@ def get_op_age_sex_data(spark: SparkSession, geography_column: str) -> DataFrame
     logger.info("Creating OP age sex data for %s", geography_column)
 
     _OP_AGE_SEX_DF_CACHE[geography_column] = df = (
-        get_op_mitigators(spark)
+        get_op_tpmas(spark)
         .fillna("unknown", [geography_column])
         .groupBy("fyear", "age", "sex", geography_column, "type", "strategy")
         .agg(F.sum("n").alias("n"), F.sum("d").alias("d"))
