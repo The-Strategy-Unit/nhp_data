@@ -7,6 +7,8 @@ from nhp.data.table_names import table_names
 
 def get_hes_apc(spark):
     df = spark.read.table(table_names.source_apc).filter(F.col("fyear").isNotNull())
+    # remove incomplete episodes
+    df = df.filter(F.col("FCE") == 1)
     # all columns to lower case
     df = df.select([F.col(c).alias(c.lower()) for c in df.columns])
     # remove the _derived suffix
@@ -15,8 +17,12 @@ def get_hes_apc(spark):
         [i for i in df.columns if i.lower().endswith("derived")],
         df,
     )
+    # recreate fyear - some rows don't have fyear (earlier than 2013)
+    df = df.withColumn("fyear", F.col("period").substr(3, 6).cast("int"))
+    # filter to only include from 2007
+    df = df.filter(F.col("fyear") >= 2007)
     # convert fyear
-    df = df.withColumn("fyear", F.col("fyear").cast("int") + 200000)
+    df = df.withColumn("fyear", F.col("fyear") * 100 + (F.col("fyear") + 1) % 100)
     # rename patient identifier
     df = df.withColumnRenamed("der_pseudo_nhs_number", "person_id_deid")
 
