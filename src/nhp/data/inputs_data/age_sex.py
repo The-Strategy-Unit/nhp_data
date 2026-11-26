@@ -72,7 +72,9 @@ def save_age_sex(path: str, spark: SparkSession, geography_column: str) -> None:
 
 def main():
     geography_column = sys.argv[1]
-    assert geography_column in ["provider", "lad23cd"], "invalid geography_column"
+    assert geography_column in ["provider", "lad23cd", "icb"], (
+        "invalid geography_column"
+    )
 
     path = f"{table_names.inputs_save_path}/{geography_column}"
     spark = get_spark()

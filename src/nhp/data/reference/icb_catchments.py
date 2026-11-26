@@ -2,10 +2,12 @@
 
 from collections import defaultdict
 
+import pyspark.sql.functions as F
 import requests
 from pyspark.sql import DataFrame, SparkSession
 
 from nhp.data.get_spark import get_spark
+from nhp.data.reference.population_by_lsoa21 import get_pop_by_lad23
 from nhp.data.table_names import table_names
 
 
@@ -72,6 +74,18 @@ def get_icb_catchments(spark: SparkSession) -> DataFrame:
 
     return spark.createDataFrame(
         icb_la_pcnts, "icb: string, area_code: string, pcnt: double"
+    )
+
+
+def get_pop_by_icb(spark: SparkSession) -> DataFrame:
+    icb_catchments = spark.read.table(table_names.reference_icb_catchments)
+    lad23_population = get_pop_by_lad23(spark)
+
+    return (
+        icb_catchments.withColumnRenamed("area_code", "lad23cd")
+        .join(lad23_population, "lad23cd")
+        .groupBy("fyear", "icb", "age", "sex")
+        .agg(F.sum("population").alias("population"))
     )
 
 

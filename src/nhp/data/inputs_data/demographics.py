@@ -52,7 +52,9 @@ def extract_provider_catchments(path: str, spark: SparkSession) -> None:
 
 def main() -> None:
     geography_column = sys.argv[1]
-    assert geography_column in ["provider", "lad23cd"], "invalid geography_column"
+    assert geography_column in ["provider", "lad23cd", "icb"], (
+        "invalid geography_column"
+    )
 
     path = f"{table_names.inputs_save_path}/{geography_column}"
 
