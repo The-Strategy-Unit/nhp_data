@@ -23,13 +23,13 @@ def get_op_diagnoses(spark: SparkSession, geography_column: str) -> DataFrame:
         .withColumn("diagnosis", F.col("diagnosis").substr(1, 3))
     )
 
-    diags_w = Window.partitionBy("fyear", geography_column, "strategy")
+    diags_w = Window.partitionBy("fyear", geography_column, "tpma_code", "strategy")
 
     return (
         get_op_tpmas(spark)
         .filter(F.col("n") > 0)
         .join(diags, ["attendkey", "fyear"])
-        .groupBy("fyear", geography_column, "strategy", "diagnosis")
+        .groupBy("fyear", geography_column, "tpma_code", "strategy", "diagnosis")
         .agg(F.sum("n").alias("n"))
         .withColumn("total", F.sum("n").over(diags_w))
         .withColumn("pcnt", F.col("n") / F.col("total"))
@@ -37,5 +37,5 @@ def get_op_diagnoses(spark: SparkSession, geography_column: str) -> DataFrame:
         .filter(F.col("rn") <= 6)
         .filter(F.col("n") >= 5)
         .filter(F.col("total") - F.col("n") >= 5)
-        .orderBy("fyear", geography_column, "strategy", "rn")
+        .orderBy("fyear", geography_column, "tpma_code", "strategy", "rn")
     )

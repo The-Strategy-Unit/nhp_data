@@ -50,6 +50,9 @@ def get_ip_tpmas(spark: SparkSession) -> DataFrame:
             F.col("provider"),
             F.col("epikey"),
             F.lit("efficiency").alias("type"),
+            F.when(F.col("group") == "elective", "IP-EF-020")
+            .otherwise("IP-EF-021")
+            .alias("tpma_code"),
             F.concat(
                 F.lit("general_los_reduction_"),
                 F.when(F.col("group") == "elective", "elective").otherwise("emergency"),
@@ -94,7 +97,9 @@ def get_ip_age_sex_data(spark: SparkSession, geography_column: str) -> DataFrame
             ],
             "inner",
         )
-        .groupBy("fyear", "age", "sex", geography_column, "type", "strategy")
+        .groupBy(
+            "fyear", "age", "sex", geography_column, "type", "tpma_code", "strategy"
+        )
         .agg(F.sum("sample_rate").alias("n"), F.sum("speldur").alias("speldur"))
         .persist()
     )

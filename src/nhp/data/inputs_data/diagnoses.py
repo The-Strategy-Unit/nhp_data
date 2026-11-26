@@ -29,7 +29,7 @@ def get_diagnoses(spark: SparkSession, geography_column: str) -> DataFrame:
 
     return reduce(
         DataFrame.unionByName, [f(spark, geography_column) for f in fns]
-    ).orderBy("fyear", geography_column, "strategy", "rn")
+    ).orderBy("fyear", geography_column, "tpma_code", "strategy", "rn")
 
 
 def save_diagnoses(path: str, spark: SparkSession, geography_column: str) -> None:

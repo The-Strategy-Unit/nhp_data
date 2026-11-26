@@ -76,7 +76,34 @@ def get_op_tpmas(spark: SparkSession) -> DataFrame:
         .withColumn("d", F.col("attendance") + F.col("tele_attendance")),
     ]
 
-    return reduce(DataFrame.unionByName, op_strategies)
+    tpma_code_lookup = {
+        "consultant_to_consultant_reduction_adult_non-surgical": "OP-AA-001",
+        "consultant_to_consultant_reduction_adult_surgical": "OP-AA-002",
+        "consultant_to_consultant_reduction_child_non-surgical": "OP-AA-003",
+        "consultant_to_consultant_reduction_child_surgical": "OP-AA-004",
+        "followup_reduction_adult_non-surgical": "OP-AA-005",
+        "followup_reduction_adult_surgical": "OP-AA-006",
+        "followup_reduction_child_non-surgical": "OP-AA-007",
+        "followup_reduction_child_surgical": "OP-AA-008",
+        "gp_referred_first_attendance_reduction_adult_non-surgical": "OP-AA-009",
+        "gp_referred_first_attendance_reduction_adult_surgical": "OP-AA-010",
+        "gp_referred_first_attendance_reduction_child_non-surgical": "OP-AA-011",
+        "gp_referred_first_attendance_reduction_child_surgical": "OP-AA-012",
+        "convert_to_tele_adult_non-surgical": "OP-EF-001",
+        "convert_to_tele_adult_surgical": "OP-EF-002",
+        "convert_to_tele_child_non-surgical": "OP-EF-003",
+        "convert_to_tele_child_surgical": "OP-EF-004",
+    }
+    tpma_code_lookup_map = F.create_map(
+        *[x for k, v in tpma_code_lookup.items() for x in (F.lit(k), F.lit(v))]
+    )
+
+    return (
+        reduce(DataFrame.unionByName, op_strategies)
+        .withColumn("tpma_code", F.element_at(tpma_code_lookup_map, F.col("strategy")))
+        .filter(F.col("tpma_code").isNotNull())
+        .persist()
+    )
 
 
 _OP_AGE_SEX_DF_CACHE = {}
@@ -101,7 +128,9 @@ def get_op_age_sex_data(spark: SparkSession, geography_column: str) -> DataFrame
     _OP_AGE_SEX_DF_CACHE[geography_column] = df = (
         get_op_tpmas(spark)
         .fillna("unknown", [geography_column])
-        .groupBy("fyear", "age", "sex", geography_column, "type", "strategy")
+        .groupBy(
+            "fyear", "age", "sex", geography_column, "type", "tpma_code", "strategy"
+        )
         .agg(F.sum("n").alias("n"), F.sum("d").alias("d"))
         .persist()
     )

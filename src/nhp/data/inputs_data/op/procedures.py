@@ -23,13 +23,13 @@ def get_op_procedures(spark: SparkSession, geography_column: str) -> DataFrame:
         .withColumn("procedure_code", F.col("procedure_code").substr(1, 3))
     )
 
-    procs_w = Window.partitionBy("fyear", geography_column, "strategy")
+    procs_w = Window.partitionBy("fyear", geography_column, "tpma_code", "strategy")
 
     return (
         get_op_tpmas(spark)
         .filter(F.col("n") > 0)
         .join(procs, ["attendkey", "fyear"])
-        .groupBy("fyear", geography_column, "strategy", "procedure_code")
+        .groupBy("fyear", geography_column, "tpma_code", "strategy", "procedure_code")
         .agg(F.count("n").alias("n"))
         .withColumn("total", F.sum("n").over(procs_w))
         .withColumn("pcnt", F.col("n") / F.col("total"))
@@ -37,5 +37,5 @@ def get_op_procedures(spark: SparkSession, geography_column: str) -> DataFrame:
         .filter(F.col("rn") <= 6)
         .filter(F.col("n") >= 5)
         .filter(F.col("total") - F.col("n") >= 5)
-        .orderBy("fyear", geography_column, "strategy", "rn")
+        .orderBy("fyear", geography_column, "tpma_code", "strategy", "rn")
     )

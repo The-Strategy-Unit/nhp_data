@@ -33,7 +33,7 @@ def get_age_sex(spark: SparkSession, geography_column: str) -> DataFrame:
     ]
 
     age_groups = inputs_age_group(spark)
-    cols = ["fyear", geography_column, "strategy", "sex", "age", "n"]
+    cols = ["fyear", geography_column, "tpma_code", "strategy", "sex", "age", "n"]
 
     def get_data(fn):
         df = (

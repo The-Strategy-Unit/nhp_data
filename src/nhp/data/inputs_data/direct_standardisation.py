@@ -57,13 +57,14 @@ def directly_standardise(
 
     Args:
         func (Callable[[SparkSession, str], DataFrame]): A function that takes a SparkSession
-            and returns a DataFrame containing health data with columns: fyear, strategy,
+            and returns a DataFrame containing health data with columns: fyear, tpma_code, strategy,
             geography_column, age, sex, n (numerator), and d (denominator).
 
     Returns:
         Callable[[SparkSession], DataFrame]: A wrapper function that returns a DataFrame
             with directly standardised rates containing columns:
             - fyear: Financial year
+            - tpma_code: TPMA code identifier
             - strategy: Strategy identifier
             - geography_column: Geography identifier (including 'national' for aggregated data)
             - crude_rate: Raw rate calculated as sum(n)/sum(d)
@@ -72,7 +73,7 @@ def directly_standardise(
 
     Notes:
         - The function performs a range join with the reference population based on
-          age ranges within each fyear, strategy, and sex combination
+          age ranges within each fyear, tpma_code, strategy, and sex combination
         - Missing values are filled with 0 for numerators and 1 for denominators
         - A national aggregate is computed by grouping across all geographies
         - Direct standardisation formula: Σ(rate_i × ref_pop_i) / Σ(ref_pop_i)
@@ -83,7 +84,7 @@ def directly_standardise(
         df = func(spark, geography_column)
 
         ref_pop = (
-            df.groupBy("fyear", "strategy", "sex")
+            df.groupBy("fyear", "tpma_code", "strategy", "sex")
             .agg(F.min("age").alias("min_age"), F.max("age").alias("max_age"))
             .alias("x")
             .join(
@@ -97,6 +98,7 @@ def directly_standardise(
             )
             .select(
                 F.col("x.fyear").alias("fyear"),
+                F.col("tpma_code"),
                 F.col("strategy"),
                 F.col("y.age").alias("age"),
                 F.col("x.sex").alias("sex"),
@@ -107,9 +109,10 @@ def directly_standardise(
         )
 
         df_with_ref_pop = df.join(
-            ref_pop, ["fyear", "strategy", "age", "sex"], "right"
+            ref_pop, ["fyear", "tpma_code", "strategy", "age", "sex"], "right"
         ).select(
             "fyear",
+            "tpma_code",
             "strategy",
             geography_column,
             "age",
@@ -121,7 +124,7 @@ def directly_standardise(
 
         national_df = (
             df_with_ref_pop.groupBy(
-                "fyear", "strategy", "age", "sex", "reference_population"
+                "fyear", "tpma_code", "strategy", "age", "sex", "reference_population"
             )
             .agg(
                 F.sum("n").alias("n"),
@@ -135,7 +138,7 @@ def directly_standardise(
             .fillna(1, subset=["d"])
             .filter(F.col(geography_column).isNotNull())
             .unionByName(national_df)
-            .groupBy("fyear", "strategy", geography_column)
+            .groupBy("fyear", "tpma_code", "strategy", geography_column)
             .agg(
                 (F.sum("n") / F.sum("d")).alias("crude_rate"),
                 (

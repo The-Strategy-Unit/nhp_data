@@ -59,7 +59,34 @@ def get_ae_tpmas(spark: SparkSession) -> DataFrame:
         ]
     ]
 
-    return reduce(DataFrame.unionByName, ae_strategies).persist()
+    tpma_code_lookup = {
+        "discharged_no_treatment_adult_ambulance": "AE-AA-001",
+        "discharged_no_treatment_adult_walk-in": "AE-AA-002",
+        "discharged_no_treatment_child_ambulance": "AE-AA-003",
+        "discharged_no_treatment_child_walk-in": "AE-AA-004",
+        "frequent_attenders_adult_ambulance": "AE-AA-005",
+        "frequent_attenders_adult_walk-in": "AE-AA-006",
+        "frequent_attenders_child_ambulance": "AE-AA-007",
+        "frequent_attenders_child_walk-in": "AE-AA-008",
+        "left_before_seen_adult_ambulance": "AE-AA-009",
+        "left_before_seen_adult_walk-in": "AE-AA-010",
+        "left_before_seen_child_ambulance": "AE-AA-011",
+        "left_before_seen_child_walk-in": "AE-AA-012",
+        "low_cost_discharged_adult_ambulance": "AE-AA-013",
+        "low_cost_discharged_adult_walk-in": "AE-AA-014",
+        "low_cost_discharged_child_ambulance": "AE-AA-015",
+        "low_cost_discharged_child_walk-in": "AE-AA-016",
+    }
+    tpma_code_lookup_map = F.create_map(
+        *[x for k, v in tpma_code_lookup.items() for x in (F.lit(k), F.lit(v))]
+    )
+
+    return (
+        reduce(DataFrame.unionByName, ae_strategies)
+        .withColumn("tpma_code", F.element_at(tpma_code_lookup_map, F.col("strategy")))
+        .filter(F.col("tpma_code").isNotNull())
+        .persist()
+    )
 
 
 _AE_AGE_SEX_DF_CACHE = {}
@@ -84,7 +111,9 @@ def get_ae_age_sex_data(spark: SparkSession, geography_column: str) -> DataFrame
     _AE_AGE_SEX_DF_CACHE[geography_column] = df = (
         get_ae_tpmas(spark)
         .fillna("unknown", [geography_column])
-        .groupBy("fyear", "age", "sex", geography_column, "type", "strategy")
+        .groupBy(
+            "fyear", "age", "sex", geography_column, "type", "tpma_code", "strategy"
+        )
         .agg(F.sum("n").alias("n"), F.sum("d").alias("d"))
         .persist()
     )
