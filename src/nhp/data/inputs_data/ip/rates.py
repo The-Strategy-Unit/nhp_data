@@ -179,7 +179,7 @@ def _get_ip_day_procedures_op_denominator(
         spark.read.table(table_names.raw_data_opa)
         .filter(F.col("fyear") >= 201516)
         .join(op_procedures, ["fyear", "attendkey"], "inner")
-        .groupBy("fyear", geography_column, "tpma_code", "strategy", "age", "sex")
+        .groupBy("fyear", geography_column, "strategy", "age", "sex")
         .agg(F.count("strategy").alias("d"))
     )
 
@@ -211,7 +211,7 @@ def _get_ip_day_procedures_dc_denominator(
         spark.read.table(table_names.raw_data_apc)
         .filter(F.col("fyear") >= 201516)
         .join(dc_procedures, ["fyear", "epikey"], "inner")
-        .groupBy("fyear", geography_column, "tpma_code", "strategy", "age", "sex")
+        .groupBy("fyear", geography_column, "strategy", "age", "sex")
         .agg(F.count("strategy").alias("d"))
     )
 
@@ -237,7 +237,7 @@ def get_ip_day_procedures(spark: SparkSession, geography_column: str) -> DataFra
         get_ip_age_sex_data(spark, geography_column)
         .join(
             denominator,
-            ["fyear", "tpma_code", "strategy", geography_column, "age", "sex"],
+            ["fyear", "strategy", geography_column, "age", "sex"],
             "right",
         )
         .fillna(0, subset=["n"])
