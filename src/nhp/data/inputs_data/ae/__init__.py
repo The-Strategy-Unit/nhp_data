@@ -64,7 +64,7 @@ def _get_ae_tpmas(spark: SparkSession) -> DataFrame:
         .selectExpr("*", f"stack({len(tpmas)}, {stack_expr}) as (strategy, n)")
         .withColumn("strategy", F.concat(F.col("strategy"), F.lit("_"), F.col("type")))
         .withColumn("type", F.lit("activity_avoidance"))
-        .withColumn("n", F.col("strategy").cast("int") * F.col("arrival"))
+        .withColumn("n", F.col("n").cast("int") * F.col("arrival"))
         .withColumn("d", F.col("arrival"))
         .withColumn("tpma_code", F.element_at(tpma_code_lookup_map, F.col("strategy")))
         .filter(F.col("tpma_code").isNotNull())
