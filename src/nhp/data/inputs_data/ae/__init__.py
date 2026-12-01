@@ -89,9 +89,6 @@ def get_ae_tpmas(spark: SparkSession) -> DataFrame:
     )
 
 
-_AE_AGE_SEX_DF_CACHE = {}
-
-
 def get_ae_age_sex_data(spark: SparkSession, geography_column: str) -> DataFrame:
     """Get the ae age sex table
 
@@ -102,13 +99,15 @@ def get_ae_age_sex_data(spark: SparkSession, geography_column: str) -> DataFrame
     :return: The inpatients age/sex data
     :rtype: DataFrame
     """
-    if geography_column in _AE_AGE_SEX_DF_CACHE:
-        logger.info("Using cached AE age sex data for %s", geography_column)
-        return _AE_AGE_SEX_DF_CACHE[geography_column]
+    TMP_TABLE_NAME = "ae_age_sex"
 
-    logger.info("Creating AE age sex data for %s", geography_column)
+    if spark.catalog.tableExists(f"global.{TMP_TABLE_NAME}"):
+        logger.info("Using AE age sex table cache")
+        return spark.table(f"global.{TMP_TABLE_NAME}")
 
-    _AE_AGE_SEX_DF_CACHE[geography_column] = df = (
+    logger.info("Creating AE age sex table cache")
+
+    df = (
         get_ae_tpmas(spark)
         .fillna("unknown", [geography_column])
         .groupBy(
@@ -118,7 +117,7 @@ def get_ae_age_sex_data(spark: SparkSession, geography_column: str) -> DataFrame
         .persist()
     )
 
-    df.count()  # materialise the cache
-    logger.info("Materialised AE age sex data for %s", geography_column)
+    df.createOrReplaceGlobalTempView(TMP_TABLE_NAME)
+    logger.info("Created AE age sex table cache")
 
     return df

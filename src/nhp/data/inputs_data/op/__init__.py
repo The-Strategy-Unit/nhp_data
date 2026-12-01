@@ -106,9 +106,6 @@ def get_op_tpmas(spark: SparkSession) -> DataFrame:
     )
 
 
-_OP_AGE_SEX_DF_CACHE = {}
-
-
 def get_op_age_sex_data(spark: SparkSession, geography_column: str) -> DataFrame:
     """Get the op age sex table
 
@@ -119,13 +116,15 @@ def get_op_age_sex_data(spark: SparkSession, geography_column: str) -> DataFrame
     :return: The outpatients age/sex data
     :rtype: DataFrame
     """
-    if geography_column in _OP_AGE_SEX_DF_CACHE:
-        logger.info("Using cached OP age sex data for %s", geography_column)
-        return _OP_AGE_SEX_DF_CACHE[geography_column]
+    TMP_TABLE_NAME = "op_age_sex"
 
-    logger.info("Creating OP age sex data for %s", geography_column)
+    if spark.catalog.tableExists(f"global.{TMP_TABLE_NAME}"):
+        logger.info("Using OP age sex table cache")
+        return spark.table(f"global.{TMP_TABLE_NAME}")
 
-    _OP_AGE_SEX_DF_CACHE[geography_column] = df = (
+    logger.info("Creating OP age sex table cache")
+
+    df = (
         get_op_tpmas(spark)
         .fillna("unknown", [geography_column])
         .groupBy(
@@ -134,7 +133,8 @@ def get_op_age_sex_data(spark: SparkSession, geography_column: str) -> DataFrame
         .agg(F.sum("n").alias("n"), F.sum("d").alias("d"))
         .persist()
     )
-    df.count()  # materialise the cache
-    logger.info("Materialised OP age sex data for %s", geography_column)
+
+    df.createOrReplaceGlobalTempView(TMP_TABLE_NAME)
+    logger.info("Created OP age sex table cache")
 
     return df

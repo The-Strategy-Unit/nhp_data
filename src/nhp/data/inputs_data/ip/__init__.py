@@ -66,9 +66,6 @@ def get_ip_tpmas(spark: SparkSession) -> DataFrame:
     return DataFrame.unionByName(tpmas_df, general_los_df)
 
 
-_IP_AGE_SEX_DF_CACHE = {}
-
-
 def get_ip_age_sex_data(spark: SparkSession, geography_column: str) -> DataFrame:
     """Get the IP age sex table
 
@@ -79,13 +76,15 @@ def get_ip_age_sex_data(spark: SparkSession, geography_column: str) -> DataFrame
     :return: The inpatients age/sex data
     :rtype: DataFrame
     """
+    TMP_TABLE_NAME = "ip_age_sex"
 
-    if geography_column in _IP_AGE_SEX_DF_CACHE:
-        logger.info("Using cached IP age sex data for %s", geography_column)
-        return _IP_AGE_SEX_DF_CACHE[geography_column]
+    if spark.catalog.tableExists(f"global.{TMP_TABLE_NAME}"):
+        logger.info("Using IP age sex table cache")
+        return spark.table(f"global.{TMP_TABLE_NAME}")
 
-    logger.info("Creating IP age sex data for %s", geography_column)
-    _IP_AGE_SEX_DF_CACHE[geography_column] = df = (
+    logger.info("Creating IP age sex table cache")
+
+    df = (
         get_ip_df(spark)
         .fillna("unknown", [geography_column])
         .join(
@@ -104,7 +103,7 @@ def get_ip_age_sex_data(spark: SparkSession, geography_column: str) -> DataFrame
         .persist()
     )
 
-    df.count()  # materialise the cache
-    logger.info("Materialised IP age sex data for %s", geography_column)
+    df.createOrReplaceGlobalTempView(TMP_TABLE_NAME)
+    logger.info("Created IP age sex table cache")
 
     return df
