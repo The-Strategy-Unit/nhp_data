@@ -16,8 +16,8 @@ __registered_TPMAs = defaultdict(dict)
 
 
 class TPMAType(Enum):
-    EFFICIENCY = "Efficiency"
-    ACTIVITY_AVOIDANCE = "Activity Avoidance"
+    EFFICIENCY = "efficiency"
+    ACTIVITY_AVOIDANCE = "activity_avoidance"
 
 
 class TPMA:
