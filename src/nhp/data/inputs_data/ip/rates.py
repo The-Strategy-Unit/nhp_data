@@ -122,21 +122,26 @@ def get_ip_preop_rates(spark: SparkSession, geography_column: str) -> DataFrame:
     :rtype: DataFrame
     """
 
+    df = (
+        get_ip_age_sex_data(spark, geography_column)
+        .filter(F.col("strategy").startswith("pre-op_los_"))
+        .drop("speldur")
+    )
+
     opertn_counts = (
         spark.read.table(table_names.raw_data_apc)
         .filter(F.col("admimeth").startswith("1"))
         .filter(F.col("has_procedure"))
         .groupBy("fyear", geography_column, "age", "sex")
         .agg(F.count("has_procedure").alias("d"))
+        .join(df.select("tpma_code", "strategy").distinct(), how="cross")
     )
 
-    return (
-        get_ip_age_sex_data(spark, geography_column)
-        .filter(F.col("strategy").startswith("pre-op_los_"))
-        .drop("speldur")
-        .join(opertn_counts, ["fyear", geography_column, "age", "sex"], "right")
-        .fillna(0, subset=["n"])
-    )
+    return df.join(
+        opertn_counts,
+        ["fyear", "tpma_code", "strategy", geography_column, "age", "sex"],
+        "right",
+    ).fillna(0, subset=["n"])
 
 
 @cache
