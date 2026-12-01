@@ -37,15 +37,12 @@ def get_age_sex(spark: SparkSession, geography_column: str) -> DataFrame:
     cols = ["fyear", geography_column, "tpma_code", "strategy", "sex", "age", "n"]
 
     def get_data(fn):
-        df = (
+        return (
             fn(spark, geography_column)
             .join(age_groups, "age")
             .groupBy(*cols[:-2], "age_group")
             .agg(F.sum("n").alias("n"))
-            .cache()
         )
-        df.count()  # materialise
-        return df
 
     return reduce(DataFrame.unionByName, map(get_data, fns)).orderBy(
         *cols[:-2], "age_group"

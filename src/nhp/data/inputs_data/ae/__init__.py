@@ -1,7 +1,6 @@
 """A&E Data"""
 
 import logging
-from functools import cache, reduce
 
 import pyspark.sql.functions as F
 from pyspark.sql import DataFrame, SparkSession
@@ -29,35 +28,14 @@ def get_ae_df(spark: SparkSession) -> DataFrame:
     )
 
 
-@cache
-def get_ae_tpmas(spark: SparkSession) -> DataFrame:
-    """Get A&E TPMAs DataFrame
-
-    :param spark: The spark session to use
-    :type spark: SparkSession
-    :return: The A&E TPMAs data
-    :rtype: DataFrame
-    """
-
-    df = get_ae_df(spark)
-
-    def _create_tpma(col: str, name: str) -> DataFrame:
-        return (
-            df.withColumn("strategy", F.concat(F.lit(f"{name}_"), F.col("type")))
-            .withColumn("type", F.lit("activity_avoidance"))
-            .withColumn("n", F.col(col).cast("int") * F.col("arrival"))
-            .withColumn("d", F.col("arrival"))
-        )
-
-    ae_strategies = [
-        _create_tpma(*i)
-        for i in [
-            ("is_frequent_attender", "frequent_attenders"),
-            ("is_left_before_treatment", "left_before_seen"),
-            ("is_low_cost_referred_or_discharged", "low_cost_discharged"),
-            ("is_discharged_no_treatment", "discharged_no_treatment"),
-        ]
+def _get_ae_tpmas(spark: SparkSession) -> DataFrame:
+    tpmas = [
+        ("is_frequent_attender", "frequent_attenders"),
+        ("is_left_before_treatment", "left_before_seen"),
+        ("is_low_cost_referred_or_discharged", "low_cost_discharged"),
+        ("is_discharged_no_treatment", "discharged_no_treatment"),
     ]
+    stack_expr = ", ".join(f"'{name}', {col}" for col, name in tpmas)
 
     tpma_code_lookup = {
         "discharged_no_treatment_adult_ambulance": "AE-AA-001",
@@ -82,11 +60,38 @@ def get_ae_tpmas(spark: SparkSession) -> DataFrame:
     )
 
     return (
-        reduce(DataFrame.unionByName, ae_strategies)
+        get_ae_df(spark)
+        .selectExpr("*", f"stack({len(tpmas)}, {stack_expr}) as (strategy, n)")
+        .withColumn("strategy", F.concat(F.col("strategy"), F.lit("_"), F.col("type")))
+        .withColumn("type", F.lit("activity_avoidance"))
+        .withColumn("n", F.col("strategy").cast("int") * F.col("arrival"))
+        .withColumn("d", F.col("arrival"))
         .withColumn("tpma_code", F.element_at(tpma_code_lookup_map, F.col("strategy")))
         .filter(F.col("tpma_code").isNotNull())
-        .persist()
     )
+
+
+def get_ae_tpmas(spark: SparkSession) -> DataFrame:
+    """Get A&E TPMAs DataFrame
+
+    :param spark: The spark session to use
+    :type spark: SparkSession
+    :return: The A&E TPMAs data
+    :rtype: DataFrame
+    """
+    TMP_TABLE_NAME = "ae_tpmas"
+
+    if not spark.catalog.tableExists(f"global_temp.{TMP_TABLE_NAME}"):
+        logger.info("Creating AE age sex table cache")
+
+        df = _get_ae_tpmas(spark)
+        df.createOrReplaceGlobalTempView(TMP_TABLE_NAME)
+        df.count()  # trigger the table to be materialised
+
+        logger.info("Created AE tpma table cache")
+
+    logger.info("Using AE tpma table cache")
+    return spark.table(f"global_temp.{TMP_TABLE_NAME}")
 
 
 def get_ae_age_sex_data(spark: SparkSession, geography_column: str) -> DataFrame:
@@ -101,23 +106,23 @@ def get_ae_age_sex_data(spark: SparkSession, geography_column: str) -> DataFrame
     """
     TMP_TABLE_NAME = "ae_age_sex"
 
-    if spark.catalog.tableExists(f"global.{TMP_TABLE_NAME}"):
-        logger.info("Using AE age sex table cache")
-        return spark.table(f"global.{TMP_TABLE_NAME}")
+    if not spark.catalog.tableExists(f"global_temp.{TMP_TABLE_NAME}"):
+        logger.info("Creating AE age sex table cache")
 
-    logger.info("Creating AE age sex table cache")
-
-    df = (
-        get_ae_tpmas(spark)
-        .fillna("unknown", [geography_column])
-        .groupBy(
-            "fyear", "age", "sex", geography_column, "type", "tpma_code", "strategy"
+        df = (
+            get_ae_tpmas(spark)
+            .fillna("unknown", [geography_column])
+            .groupBy(
+                "fyear", "age", "sex", geography_column, "type", "tpma_code", "strategy"
+            )
+            .agg(F.sum("n").alias("n"), F.sum("d").alias("d"))
         )
-        .agg(F.sum("n").alias("n"), F.sum("d").alias("d"))
-        .persist()
-    )
 
-    df.createOrReplaceGlobalTempView(TMP_TABLE_NAME)
-    logger.info("Created AE age sex table cache")
+        df.createOrReplaceGlobalTempView(TMP_TABLE_NAME)
 
-    return df
+        df.count()  # trigger the table to be materialised
+
+        logger.info("Created AE age sex table cache")
+
+    logger.info("Using AE age sex table cache")
+    return spark.table(f"global_temp.{TMP_TABLE_NAME}")
