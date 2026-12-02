@@ -64,7 +64,7 @@ def _alcohol_wholly_attributable():
 
     return (
         nhp_apc.filter(F.col("age") >= 16)
-        .admission_has(any_diagnosis, *diag_codes)  # ty: ignore[call-non-callable]
+        .admission_has(any_diagnosis, *diag_codes)  # ty: ignore[not-callable]
         .select("fyear", "provider", "epikey")
         .withColumn("sample_rate", F.lit(1.0))
     )

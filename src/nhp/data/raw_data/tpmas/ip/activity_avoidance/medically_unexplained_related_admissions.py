@@ -24,7 +24,7 @@ from nhp.data.raw_data.tpmas.ip.hes_datasets import nhp_apc, primary_diagnosis
 @activity_avoidance_tpma("IP-AA-020")
 def _medically_unexplained_related_admissions():
     return (
-        nhp_apc.admission_has(  # ty: ignore[call-non-callable]
+        nhp_apc.admission_has(  # ty: ignore[not-callable]
             primary_diagnosis,
             "F510",
             "G(4(4[028]|70)|501)",

@@ -46,7 +46,7 @@ def _adenoids():
     # pylint: enable=line-too-long
 
     return (
-        nhp_apc.admission_has(any_procedure, "E20[1489]")  # ty: ignore[call-non-callable]
+        nhp_apc.admission_has(any_procedure, "E20[1489]")  # ty: ignore[not-callable]
         .admission_has(any_procedure, "D151")
         .admission_has(primary_diagnosis, "H65[2349]")
         .admission_not(
@@ -66,7 +66,7 @@ def _grommets():
     """
     # pylint: enable=line-too-long
     return (
-        nhp_apc.admission_has(primary_procedure, "D151")  # ty: ignore[call-non-callable]
+        nhp_apc.admission_has(primary_procedure, "D151")  # ty: ignore[not-callable]
         .admission_has(any_procedure, "D151")
         .admission_has(primary_diagnosis, "H6(5[^01]|6)")
         .filter(
@@ -83,7 +83,7 @@ def _snoring():
     """
     # pylint: enable=line-too-long
     return (
-        nhp_apc.admission_has(primary_procedure, "F32[456]")  # ty: ignore[call-non-callable]
+        nhp_apc.admission_has(primary_procedure, "F32[456]")  # ty: ignore[not-callable]
         .admission_has(primary_diagnosis, "R065")
         .admission_not(secondary_diagnosis, "G473")
         .filter((F.col("age") >= 19) & (F.col("age") <= 120))
@@ -98,7 +98,7 @@ def _rhinosinusitis():
     return (
         nhp_apc.admission_has(
             any_procedure, "E(081|1([257][123489]|[34][1-9]|4[1-9]|6[1289])|641)"
-        )  # ty: ignore[call-non-callable]
+        )  # ty: ignore[not-callable]
         .admission_has(any_procedure, "Y76[12]")
         .admission_has(primary_diagnosis, "J3(10|3[23])")
     )
@@ -110,7 +110,7 @@ def _tonsillectomy():
     source: https://ebi.aomrc.org.uk/interventions/tonsillectomy-for-recurrent-tonsillitis/
     """
     return (
-        nhp_apc.admission_has(any_procedure, "F3(4[1-9]|61)")  # ty: ignore[call-non-callable]
+        nhp_apc.admission_has(any_procedure, "F3(4[1-9]|61)")  # ty: ignore[not-callable]
         .admission_has(any_diagnosis, "J(03|350)")
         .admission_not(any_diagnosis, "G473", "J3(6|90)")
     )

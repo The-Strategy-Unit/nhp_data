@@ -42,7 +42,7 @@ def _varicose_vein():
 
     return nhp_apc.admission_has(
         primary_procedure, "L8(4[1-689]|[568][12389]|7[1-9])"
-    ).admission_has(  # ty: ignore[call-non-callable]
+    ).admission_has(  # ty: ignore[not-callable]
         primary_diagnosis, "I83", "O(220|878)", "Q278"
     )
 

@@ -24,7 +24,7 @@ from nhp.data.raw_data.tpmas.ip.hes_datasets import any_diagnosis, nhp_apc, proc
 # base function for the two tpmas
 def _eol_care(min_speldur, max_speldur):
     return (
-        nhp_apc.admission_not(any_diagnosis, "[V-Y]")  # ty: ignore[call-non-callable]
+        nhp_apc.admission_not(any_diagnosis, "[V-Y]")  # ty: ignore[not-callable]
         .join(procedures, ["epikey", "fyear"], "anti")
         .filter(F.col("dismeth") == 4)
         .filter(F.col("speldur") >= min_speldur)

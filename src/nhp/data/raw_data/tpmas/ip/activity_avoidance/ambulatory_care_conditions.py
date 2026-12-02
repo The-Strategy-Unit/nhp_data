@@ -76,13 +76,13 @@ from nhp.data.raw_data.tpmas.ip.hes_datasets import (
 def _ambulatory_care_conditions_acute():
     cellulitis = nhp_apc.admission_has(
         primary_diagnosis, "L(0([34]|8[089])|88X|980)"
-    ).admission_not(  # ty: ignore[call-non-callable]
+    ).admission_not(  # ty: ignore[not-callable]
         any_procedure, "[A-HJ-RTVW]", "S([123]|4[1-589])", "X0[1245]"
     )
 
-    gangrene = nhp_apc.admission_has(any_diagnosis, "R02X")  # ty: ignore[call-non-callable]
+    gangrene = nhp_apc.admission_has(any_diagnosis, "R02X")  # ty: ignore[not-callable]
 
-    other_conditions = nhp_apc.admission_has(  # ty: ignore[call-non-callable]
+    other_conditions = nhp_apc.admission_has(  # ty: ignore[not-callable]
         primary_diagnosis,
         # convulsions_and_epilepsy
         "G4[01]|O15|R56",
@@ -112,7 +112,7 @@ def _ambulatory_care_conditions_acute():
 @activity_avoidance_tpma("IP-AA-005")
 def _ambulatory_care_conditions_chronic():
     def df(*args):
-        return nhp_apc.admission_has(primary_diagnosis, *args)  # ty: ignore[call-non-callable]
+        return nhp_apc.admission_has(primary_diagnosis, *args)  # ty: ignore[not-callable]
 
     conditions = [
         # angina
@@ -129,7 +129,7 @@ def _ambulatory_care_conditions_chronic():
         df("J4[12347]"),
         df("J20").admission_has(secondary_diagnosis, "J4[12347]"),
         # diabetes_complications
-        nhp_apc.admission_has(any_diagnosis, "E1[0-4][0-8]"),  # ty: ignore[call-non-callable]
+        nhp_apc.admission_has(any_diagnosis, "E1[0-4][0-8]"),  # ty: ignore[not-callable]
         # iron-deficiency_anaemia
         df("D50[189]"),
         # nutritional_deficiencies
@@ -148,7 +148,7 @@ def _ambulatory_care_conditions_chronic():
 @activity_avoidance_tpma("IP-AA-006")
 def _ambulatory_care_conditions_vaccine_preventable():
     def df(*args):
-        return nhp_apc.admission_has(any_diagnosis, *args)  # ty: ignore[call-non-callable]
+        return nhp_apc.admission_has(any_diagnosis, *args)  # ty: ignore[not-callable]
 
     conditions = [
         # influenza_and_pneumonia
