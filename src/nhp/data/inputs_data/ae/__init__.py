@@ -104,7 +104,7 @@ def get_ae_age_sex_data(spark: SparkSession, geography_column: str) -> DataFrame
     :return: The inpatients age/sex data
     :rtype: DataFrame
     """
-    TMP_TABLE_NAME = "ae_age_sex"
+    TMP_TABLE_NAME = f"ae_{geography_column}_age_sex"
 
     if not spark.catalog.tableExists(f"global_temp.{TMP_TABLE_NAME}"):
         logger.info("Creating AE age sex table cache")
@@ -116,6 +116,7 @@ def get_ae_age_sex_data(spark: SparkSession, geography_column: str) -> DataFrame
                 "fyear", "age", "sex", geography_column, "type", "tpma_code", "strategy"
             )
             .agg(F.sum("n").alias("n"), F.sum("d").alias("d"))
+            .persist()
         )
 
         df.createOrReplaceGlobalTempView(TMP_TABLE_NAME)

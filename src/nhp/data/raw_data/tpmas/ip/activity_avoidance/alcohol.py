@@ -42,7 +42,7 @@ from nhp.data.raw_data.tpmas.reference_data import load_json
 from nhp.data.table_names import table_names
 
 
-@activity_avoidance_tpma("IP_AA-003")
+@activity_avoidance_tpma("IP-AA-003")
 def _alcohol_wholly_attributable():
     diag_codes = [
         "E244",

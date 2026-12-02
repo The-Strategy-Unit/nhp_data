@@ -140,7 +140,7 @@ def get_op_age_sex_data(spark: SparkSession, geography_column: str) -> DataFrame
     :return: The outpatients age/sex data
     :rtype: DataFrame
     """
-    TMP_TABLE_NAME = "op_age_sex"
+    TMP_TABLE_NAME = f"op_{geography_column}_age_sex"
 
     if not spark.catalog.tableExists(f"global_temp.{TMP_TABLE_NAME}"):
         logger.info("Creating OP age sex table cache")
