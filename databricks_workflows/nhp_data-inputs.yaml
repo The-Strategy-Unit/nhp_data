@@ -16,7 +16,7 @@ resources:
             package_name: nhp_data
             entry_point: inputs_data-age_sex
             parameters:
-              - "{{job.parameters.run_inputs_data}}"
+              - "{{job.parameters.geography_type}}"
           job_cluster_key: nhp_data
           libraries:
             - whl: ../dist/*.whl
@@ -27,7 +27,7 @@ resources:
             package_name: nhp_data
             entry_point: inputs_data-baseline
             parameters:
-              - "{{job.parameters.run_inputs_data}}"
+              - "{{job.parameters.geography_type}}"
           job_cluster_key: nhp_data
           libraries:
             - whl: ../dist/*.whl
@@ -38,7 +38,7 @@ resources:
             package_name: nhp_data
             entry_point: inputs_data-diagnoses
             parameters:
-              - "{{job.parameters.run_inputs_data}}"
+              - "{{job.parameters.geography_type}}"
           job_cluster_key: nhp_data
           libraries:
             - whl: ../dist/*.whl
@@ -49,7 +49,7 @@ resources:
             package_name: nhp_data
             entry_point: inputs_data-procedures
             parameters:
-              - "{{job.parameters.run_inputs_data}}"
+              - "{{job.parameters.geography_type}}"
           job_cluster_key: nhp_data
           libraries:
             - whl: ../dist/*.whl
@@ -60,7 +60,7 @@ resources:
             package_name: nhp_data
             entry_point: inputs_data-rates
             parameters:
-              - "{{job.parameters.run_inputs_data}}"
+              - "{{job.parameters.geography_type}}"
           job_cluster_key: nhp_data
           libraries:
             - whl: ../dist/*.whl
@@ -71,7 +71,7 @@ resources:
             package_name: nhp_data
             entry_point: inputs_data-expat_repat
             parameters:
-              - "{{job.parameters.run_inputs_data}}"
+              - "{{job.parameters.geography_type}}"
           job_cluster_key: nhp_data
           libraries:
             - whl: ../dist/*.whl
@@ -82,7 +82,7 @@ resources:
             package_name: nhp_data
             entry_point: inputs_data-inequalities
             parameters:
-              - "{{job.parameters.run_inputs_data}}"
+              - "{{job.parameters.geography_type}}"
           job_cluster_key: nhp_data
           libraries:
             - whl: ../dist/*.whl
@@ -93,7 +93,7 @@ resources:
             package_name: nhp_data
             entry_point: inputs_data-demographics
             parameters:
-              - "{{job.parameters.run_inputs_data}}"
+              - "{{job.parameters.geography_type}}"
           job_cluster_key: nhp_data
           libraries:
             - whl: ../dist/*.whl
