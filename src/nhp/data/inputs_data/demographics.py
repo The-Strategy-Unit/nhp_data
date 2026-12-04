@@ -1,16 +1,53 @@
 """Demographics/Birth/Catchments"""
 
+import logging
+import os
 import sys
 
 import pyspark.sql.functions as F
-from pyspark.sql import SparkSession
+from pyspark.sql import DataFrame, SparkSession
 
 from nhp.data.get_spark import get_spark
 from nhp.data.inputs_data.save_parquet import save_parquet
 from nhp.data.table_names import table_names
 
+logger = logging.getLogger(__name__)
 
-def extract_demographic_factors(path: str, spark: SparkSession) -> None:
+DEMOGRAPHICS_MIN_YEAR, DEMOGRAPHICS_MAX_YEAR = 2023, 2047
+PROJECTIONS_TO_INCLUDE = [
+    "migration_category",
+    "var_proj_5_year_migration",
+    "var_proj_10_year_migration",
+    "var_proj_high_intl_migration",
+    "var_proj_low_intl_migration",
+    "var_proj_zero_net_migration",
+]
+PROJECTION_YEAR = 2022
+
+
+def _save_csv(df: DataFrame, geography_column: str, path: str) -> None:
+    gdf = df.toPandas().groupby(["fyear", geography_column, "variant"], dropna=True)
+
+    logger.info("Saving csv files to %s", path)
+
+    for partition_values, partition_df in gdf:
+        assert isinstance(partition_values, tuple)
+        fyear = int(partition_values[0])
+        geography = partition_values[1]
+        variant = partition_values[2]
+
+        directory = f"{path}/{fyear}/{geography}"
+
+        os.makedirs(directory, exist_ok=True)
+        file = f"{directory}/{variant}.csv"
+
+        partition_df.to_csv(file, index=False)
+        logger.info("* saved %s", file.removeprefix(path))
+
+    logger.info("Finished saving csv files for %s", path)
+
+
+def extract_provider_demographic_factors(path: str, spark: SparkSession) -> None:
     """Extract Demographic Factors data
 
     :param path: the path to save the extracted data
@@ -18,11 +55,15 @@ def extract_demographic_factors(path: str, spark: SparkSession) -> None:
     :param spark: the spark session to use
     :type spark: SparkSession
     """
-    df = spark.read.table(table_names.reference_population_provider_demographics)
-    save_parquet(df, f"{path}/demographic_factors")
+
+    _save_csv(
+        spark.read.table(table_names.reference_population_provider_demographics),
+        "provider",
+        f"{path}/demographics/population",
+    )
 
 
-def extract_birth_factors(path: str, spark: SparkSession) -> None:
+def extract_provider_birth_factors(path: str, spark: SparkSession) -> None:
     """Extract Birth Factors data
 
     :param path: the path to save the extracted data
@@ -30,8 +71,11 @@ def extract_birth_factors(path: str, spark: SparkSession) -> None:
     :param spark: the spark session to use
     :type spark: SparkSession
     """
-    df = spark.read.table(table_names.reference_population_provider_births)
-    save_parquet(df, f"{path}/birth_factors")
+    _save_csv(
+        spark.read.table(table_names.reference_population_provider_births),
+        "provider",
+        f"{path}/demographics/births",
+    )
 
 
 def extract_provider_catchments(path: str, spark: SparkSession) -> None:
@@ -50,13 +94,124 @@ def extract_provider_catchments(path: str, spark: SparkSession) -> None:
     save_parquet(df, f"{path}/provider_catchments")
 
 
+def _transform_demographics_table(df: DataFrame, geography_column: str) -> DataFrame:
+
+    return (
+        df.filter(F.col("projection_year") == PROJECTION_YEAR)
+        .filter(F.col("projection").isin(PROJECTIONS_TO_INCLUDE))
+        .filter(F.col("year").between(DEMOGRAPHICS_MIN_YEAR, DEMOGRAPHICS_MAX_YEAR))
+        .withColumnRenamed("projection", "variant")
+        .selectExpr("*", "explode(array(2023, 2024)) as fyear")
+        .groupBy("fyear", "variant", geography_column, "sex", "age")
+        .pivot("year")
+        .agg(F.sum("value"))
+    )
+
+
+def extract_lad23_demographics(path: str, spark: SparkSession) -> None:
+    """Extract LAD23 Demographics data
+
+    :param path: the path to save the extracted data
+    :type path: str
+    :param spark: the spark session to use
+    :type spark: SparkSession
+    """
+
+    df = _transform_demographics_table(
+        spark.read.table(table_names.population_projections_demographics)
+        .filter(F.col("area_code").startswith("E"))
+        .withColumnRenamed("area_code", "lad23cd"),
+        "lad23cd",
+    )
+
+    _save_csv(df, "lad23cd", f"{path}/demographics")
+
+
+def extract_lad23_births(path: str, spark: SparkSession) -> None:
+    """Extract LAD23 Births data
+
+    :param path: the path to save the extracted data
+    :type path: str
+    :param spark: the spark session to use
+    :type spark: SparkSession
+    """
+
+    df = _transform_demographics_table(
+        spark.read.table(table_names.population_projections_births)
+        .filter(F.col("area_code").startswith("E"))
+        .withColumnRenamed("area_code", "lad23cd")
+        .withColumn("sex", F.lit("2")),
+        "lad23cd",
+    )
+
+    _save_csv(df, "lad23cd", f"{path}/demographics")
+
+
+def extract_icb_demographics(path: str, spark: SparkSession) -> None:
+    """Extract ICB Demographics data
+
+    :param path: the path to save the extracted data
+    :type path: str
+    :param spark: the spark session to use
+    :type spark: SparkSession
+    """
+    icb_catchments = spark.read.table(table_names.reference_icb_catchments)
+
+    df = _transform_demographics_table(
+        spark.read.table(table_names.population_projections_demographics)
+        .join(icb_catchments, on="area_code", how="inner")
+        .withColumn("value", F.col("value") * F.col("pcnt")),
+        "icb",
+    )
+
+    _save_csv(df, "icb", f"{path}/demographics")
+
+
+def extract_icb_births(path: str, spark: SparkSession) -> None:
+    """Extract ICB Births data
+
+    :param path: the path to save the extracted data
+    :type path: str
+    :param spark: the spark session to use
+    :type spark: SparkSession
+    """
+    icb_catchments = spark.read.table(table_names.reference_icb_catchments)
+
+    df = _transform_demographics_table(
+        spark.read.table(table_names.population_projections_births)
+        .join(icb_catchments, on="area_code", how="inner")
+        .withColumn("value", F.col("value") * F.col("pcnt"))
+        .withColumn("sex", F.lit("2")),
+        "icb",
+    )
+
+    _save_csv(df, "icb", f"{path}/demographics")
+
+
 def main() -> None:
     geography_column = sys.argv[1]
-    assert geography_column in ["provider", "lad23cd"], "invalid geography_column"
+    assert geography_column in ["provider", "lad23cd", "icb"], (
+        "invalid geography_column"
+    )
 
     path = f"{table_names.inputs_save_path}/{geography_column}"
 
     spark = get_spark()
-    extract_demographic_factors(path, spark)
-    extract_birth_factors(path, spark)
-    extract_provider_catchments(path, spark)
+
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s %(levelname)s %(name)s - %(message)s",
+        handlers=[logging.StreamHandler(sys.stderr)],
+    )
+    logging.getLogger("py4j").setLevel(logging.WARNING)
+
+    if geography_column == "provider":
+        extract_provider_demographic_factors(path, spark)
+        extract_provider_birth_factors(path, spark)
+        extract_provider_catchments(path, spark)
+    elif geography_column == "icb":
+        extract_icb_demographics(path, spark)
+        extract_icb_births(path, spark)
+    elif geography_column == "lad23cd":
+        extract_lad23_demographics(path, spark)
+        extract_lad23_births(path, spark)
