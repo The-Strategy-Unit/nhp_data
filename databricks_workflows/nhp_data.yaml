@@ -26,17 +26,30 @@ resources:
             - task_key: generate_ip
             - task_key: generate_op
           run_job_task:
-            job_id: ${resources.jobs.Generate_NHP_Data_Inputs_provider.id}
+            job_id: ${resources.jobs.Generate_NHP_Data_Inputs.id}
+            job_parameters:
+              geography_type: "provider"
         - task_key: generate_inputs_data_local_authorities
           depends_on:
             - task_key: generate_ip
             - task_key: generate_op
           run_job_task:
-            job_id: ${resources.jobs.Generate_NHP_Data_Inputs_lad23cd.id}
+            job_id: ${resources.jobs.Generate_NHP_Data_Inputs.id}
+            job_parameters:
+              geography_type: "lad23"
+        - task_key: generate_inputs_data_icb
+          depends_on:
+            - task_key: generate_ip
+            - task_key: generate_op
+          run_job_task:
+            job_id: ${resources.jobs.Generate_NHP_Data_Inputs.id}
+            job_parameters:
+              geography_type: "icb"
         - task_key: extract_data
           depends_on:
             - task_key: generate_inputs_data_provider
             - task_key: generate_inputs_data_local_authorities
+            - task_key: generate_inputs_data_icb
           run_job_task:
             job_id: ${resources.jobs.Extract_NHP_for_containers.id}
       git_source:
