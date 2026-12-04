@@ -29,11 +29,12 @@ def complete_age_sex_rows(
     """Complete missing rows in the DataFrame by creating all combinations of dimensions.
 
     This function ensures the DataFrame has a complete set of rows for all valid combinations
-    of fyear, type, strategy, geography, sex, and age. It generates age ranges (0-90) based on
-    the minimum and maximum ages present for each type/strategy/sex combination.
+    of fyear, type, tpma_code, strategy, geography, sex, and age. It generates age ranges (0-90)
+    based on the minimum and maximum ages present for each type/tpma_code/strategy/sex combination.
 
     :param spark: The Spark session to use for creating DataFrames
         column. Missing combinations will be added with values filled as 0.
+    :param tpma_code: The name of the column containing tpma_code information
     :type spark: SparkSession
     :param df: The DataFrame to be completed with missing age/sex/geography combinations.
     :type df: DataFrame
@@ -46,7 +47,7 @@ def complete_age_sex_rows(
     ages = spark.createDataFrame([(i,) for i in range(91)], schema=["age"])
 
     age_range = (
-        df.groupBy("type", "strategy", "sex")
+        df.groupBy("type", "tpma_code", "strategy", "sex")
         .agg(F.min("age").alias("min_age"), F.max("age").alias("max_age"))
         .join(
             ages,
@@ -58,14 +59,14 @@ def complete_age_sex_rows(
     geographies = df.select("fyear", geography_column).distinct()
 
     all_rows = (
-        df.select("fyear", "type", "strategy")
+        df.select("fyear", "type", "tpma_code", "strategy")
         .distinct()
-        .join(age_range, ["type", "strategy"], "cross")
+        .join(age_range, ["type", "tpma_code", "strategy"], "cross")
         .join(geographies, ["fyear"], "inner")
     )
 
     return df.join(
         all_rows,
-        ["fyear", "type", "strategy", geography_column, "sex", "age"],
+        ["fyear", "type", "tpma_code", "strategy", geography_column, "sex", "age"],
         "right",
     ).fillna(0)

@@ -56,8 +56,8 @@ def get_ip_activity_avoidance_rates(
         get_ip_age_sex_data(spark, geography_column)
         .filter(
             (F.col("type") == "activity_avoidance")
-            # sdec is technically an efficiency mitigator, but behaves like an
-            # activity avoidance mitigator
+            # sdec is technically an efficiency tpma, but behaves like an
+            # activity avoidance tpma
             | F.col("strategy").startswith("same_day_emergency_care_")
         )
         .drop("speldur")
@@ -83,7 +83,7 @@ def get_ip_mean_los(spark: SparkSession, geography_column: str) -> DataFrame:
 
     df = get_ip_age_sex_data(spark, geography_column)
 
-    mean_los_reduction_mitigators = [
+    mean_los_reduction_tpmas = [
         "emergency_elderly",
         "enhanced_recovery_bladder",
         "enhanced_recovery_breast",
@@ -104,7 +104,7 @@ def get_ip_mean_los(spark: SparkSession, geography_column: str) -> DataFrame:
     ]
 
     return (
-        df.filter(F.col("strategy").isin(mean_los_reduction_mitigators))
+        df.filter(F.col("strategy").isin(mean_los_reduction_tpmas))
         .withColumnRenamed("n", "d")
         .withColumnRenamed("speldur", "n")
     )
@@ -122,21 +122,26 @@ def get_ip_preop_rates(spark: SparkSession, geography_column: str) -> DataFrame:
     :rtype: DataFrame
     """
 
+    df = (
+        get_ip_age_sex_data(spark, geography_column)
+        .filter(F.col("strategy").startswith("pre-op_los_"))
+        .drop("speldur")
+    )
+
     opertn_counts = (
         spark.read.table(table_names.raw_data_apc)
         .filter(F.col("admimeth").startswith("1"))
         .filter(F.col("has_procedure"))
         .groupBy("fyear", geography_column, "age", "sex")
         .agg(F.count("has_procedure").alias("d"))
+        .join(df.select("tpma_code", "strategy").distinct(), how="cross")
     )
 
-    return (
-        get_ip_age_sex_data(spark, geography_column)
-        .filter(F.col("strategy").startswith("pre-op_los_"))
-        .drop("speldur")
-        .join(opertn_counts, ["fyear", geography_column, "age", "sex"], "right")
-        .fillna(0, subset=["n"])
-    )
+    return df.join(
+        opertn_counts,
+        ["fyear", "tpma_code", "strategy", geography_column, "age", "sex"],
+        "right",
+    ).fillna(0, subset=["n"])
 
 
 @cache
@@ -236,7 +241,9 @@ def get_ip_day_procedures(spark: SparkSession, geography_column: str) -> DataFra
     return (
         get_ip_age_sex_data(spark, geography_column)
         .join(
-            denominator, ["fyear", "strategy", geography_column, "age", "sex"], "right"
+            denominator,
+            ["fyear", "strategy", geography_column, "age", "sex"],
+            "right",
         )
         .fillna(0, subset=["n"])
         .withColumn("d", F.col("n") + F.col("d"))

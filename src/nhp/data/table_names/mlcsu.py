@@ -62,10 +62,10 @@ mlcsu = TableNames(
     # raw data
     # --------------------------------------------------------------------------
     raw_data_apc="nhp.raw_data.apc",
-    raw_data_apc_mitigators="nhp.raw_data.apc_mitigators",
+    raw_data_apc_tpmas="nhp.raw_data.apc_tpmas",
     raw_data_ecds="nhp.raw_data.ecds",
     raw_data_opa="nhp.raw_data.opa",
-    raw_data_opa_mitigators="nhp.raw_data.opa_mitigators",
+    raw_data_opa_tpmas="nhp.raw_data.opa_tpmas",
     # --------------------------------------------------------------------------
     # aggregated data
     # --------------------------------------------------------------------------
@@ -80,7 +80,7 @@ mlcsu = TableNames(
     # default data
     # --------------------------------------------------------------------------
     default_apc="nhp.default.apc",
-    default_apc_mitigators="nhp.default.apc_mitigators",
+    default_apc_tpmas="nhp.default.apc_tpmas",
     default_ecds="nhp.default.ecds",
     default_opa="nhp.default.opa",
     default_hsa_activity_tables_provider="nhp.default.hsa_activity_tables",

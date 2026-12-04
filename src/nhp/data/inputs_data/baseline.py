@@ -1,5 +1,6 @@
 """Baseline Data"""
 
+import logging
 import sys
 from functools import reduce
 
@@ -55,4 +56,12 @@ def main():
 
     path = f"{table_names.inputs_save_path}/{geography_column}"
     spark = get_spark()
+
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s %(levelname)s %(name)s - %(message)s",
+        handlers=[logging.StreamHandler(sys.stderr)],
+    )
+    logging.getLogger("py4j").setLevel(logging.WARNING)
+
     save_baseline(path, spark, geography_column)

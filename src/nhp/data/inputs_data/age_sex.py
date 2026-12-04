@@ -1,5 +1,6 @@
 """Generate Age/Sex Dataframe"""
 
+import logging
 import sys
 from functools import reduce
 
@@ -33,18 +34,15 @@ def get_age_sex(spark: SparkSession, geography_column: str) -> DataFrame:
     ]
 
     age_groups = inputs_age_group(spark)
-    cols = ["fyear", geography_column, "strategy", "sex", "age", "n"]
+    cols = ["fyear", geography_column, "tpma_code", "strategy", "sex", "age", "n"]
 
     def get_data(fn):
-        df = (
+        return (
             fn(spark, geography_column)
             .join(age_groups, "age")
             .groupBy(*cols[:-2], "age_group")
             .agg(F.sum("n").alias("n"))
-            .cache()
         )
-        df.count()  # materialise
-        return df
 
     return reduce(DataFrame.unionByName, map(get_data, fns)).orderBy(
         *cols[:-2], "age_group"
@@ -76,4 +74,12 @@ def main():
 
     path = f"{table_names.inputs_save_path}/{geography_column}"
     spark = get_spark()
+
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s %(levelname)s %(name)s - %(message)s",
+        handlers=[logging.StreamHandler(sys.stderr)],
+    )
+    logging.getLogger("py4j").setLevel(logging.WARNING)
+
     save_age_sex(path, spark, geography_column)

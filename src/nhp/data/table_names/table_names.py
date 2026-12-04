@@ -64,10 +64,10 @@ class TableNames:
     # raw data
     # --------------------------------------------------------------------------
     raw_data_apc: str
-    raw_data_apc_mitigators: str
+    raw_data_apc_tpmas: str
     raw_data_ecds: str
     raw_data_opa: str
-    raw_data_opa_mitigators: str
+    raw_data_opa_tpmas: str
     # --------------------------------------------------------------------------
     # aggregated data
     # --------------------------------------------------------------------------
@@ -82,7 +82,7 @@ class TableNames:
     # default data
     # --------------------------------------------------------------------------
     default_apc: str
-    default_apc_mitigators: str
+    default_apc_tpmas: str
     default_ecds: str
     default_opa: str
     default_hsa_activity_tables_provider: str

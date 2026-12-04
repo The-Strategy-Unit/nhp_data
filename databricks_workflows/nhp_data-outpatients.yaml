@@ -18,18 +18,18 @@ resources:
           job_cluster_key: nhp_data
           libraries:
             - whl: ../dist/*.whl
-        - task_key: nhp-raw_data-opa_mitigators
+        - task_key: nhp-raw_data-opa_tpmas
           depends_on:
             - task_key: nhp-raw_data-opa
           python_wheel_task:
             package_name: nhp_data
-            entry_point: raw_data-outpatients_mitigators
+            entry_point: raw_data-outpatients_tpmas
           job_cluster_key: nhp_data
           libraries:
             - whl: ../dist/*.whl
         - task_key: nhp-aggregated_data-opa
           depends_on:
-            - task_key: nhp-raw_data-opa_mitigators
+            - task_key: nhp-raw_data-opa_tpmas
           python_wheel_task:
             package_name: nhp_data
             entry_point: aggregated_data-outpatients

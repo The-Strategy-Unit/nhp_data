@@ -32,7 +32,7 @@ fallback_version = "0.0.0"
 where = ["src"]
 
 [tool.setuptools.package-data]
-"nhp.data.raw_data.mitigators.reference_data" = ["*.json", "*.csv"]
+"nhp.data.raw_data.tpmas.reference_data" = ["*.json", "*.csv"]
 
 [build-system]
 requires = ["setuptools>=80", "setuptools-scm>=8", "wheel"]
@@ -79,9 +79,9 @@ inputs_data-demographics = "nhp.data.inputs_data.demographics:main"
 raw_data-aae = "nhp.data.raw_data.aae:main"
 raw_data-ecds = "nhp.data.raw_data.ecds:main"
 raw_data-inpatients = "nhp.data.raw_data.inpatients:main"
-raw_data-inpatients_mitigators = "nhp.data.raw_data.inpatients_mitigators:main"
+raw_data-inpatients_tpmas = "nhp.data.raw_data.inpatients_tpmas:main"
 raw_data-outpatients = "nhp.data.raw_data.outpatients:main"
-raw_data-outpatients_mitigators = "nhp.data.raw_data.outpatients_mitigators:main"
+raw_data-outpatients_tpmas = "nhp.data.raw_data.outpatients_tpmas:main"
 
 population_projections-get_ons_files_2022 = "nhp.data.population_projections.get_ons_files_2022:main"
 population_projections-npp = "nhp.data.population_projections.npp:main"

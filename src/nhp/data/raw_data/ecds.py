@@ -112,7 +112,7 @@ def get_ecds_data(spark: SparkSession) -> DataFrame:
         .fillna(0, "is_frequent_attender")
     )
 
-    # Mitigator code lists
+    # TPMA code lists
 
     ambulance_arrival_modes = [
         "1048031000000100",

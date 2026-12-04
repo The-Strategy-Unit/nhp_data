@@ -3,7 +3,7 @@
 from pyspark.sql import DataFrame, SparkSession, Window
 from pyspark.sql import functions as F
 
-from nhp.data.inputs_data.ip import get_ip_df, get_ip_mitigators
+from nhp.data.inputs_data.ip import get_ip_df, get_ip_tpmas
 from nhp.data.table_names import table_names
 
 
@@ -23,15 +23,15 @@ def get_ip_diagnoses(spark: SparkSession, geography_column: str) -> DataFrame:
         .withColumn("diagnosis", F.col("diagnosis").substr(1, 3))
     )
 
-    diags_w = Window.partitionBy("fyear", geography_column, "strategy")
+    diags_w = Window.partitionBy("fyear", geography_column, "tpma_code", "strategy")
 
-    mitigators = get_ip_mitigators(spark)
+    tpmas = get_ip_tpmas(spark)
 
     return (
         get_ip_df(spark)
         .join(diags, ["epikey", "fyear"])
-        .join(mitigators, ["fyear", "provider", "epikey"])
-        .groupBy("fyear", geography_column, "strategy", "diagnosis")
+        .join(tpmas, ["fyear", "provider", "epikey"])
+        .groupBy("fyear", geography_column, "tpma_code", "strategy", "diagnosis")
         .agg(F.sum("sample_rate").alias("n"))
         .withColumn("total", F.sum("n").over(diags_w))
         .withColumn("pcnt", F.col("n") / F.col("total"))
@@ -39,5 +39,5 @@ def get_ip_diagnoses(spark: SparkSession, geography_column: str) -> DataFrame:
         .filter(F.col("rn") <= 6)
         .filter(F.col("n") >= 5)
         .filter(F.col("total") - F.col("n") >= 5)
-        .orderBy("fyear", geography_column, "strategy", "rn")
+        .orderBy("fyear", geography_column, "tpma_code", "strategy", "rn")
     )

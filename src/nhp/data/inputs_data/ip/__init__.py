@@ -28,18 +28,17 @@ def get_ip_df(spark: SparkSession) -> DataFrame:
     )
 
 
-def get_ip_mitigators(spark: SparkSession) -> DataFrame:
-    """Get Inpatients Mitigators DataFrame
+def _get_ip_tpmas(spark: SparkSession) -> DataFrame:
+    """Get Inpatients TPMAs DataFrame
 
     :param spark: The spark session to use
     :type spark: SparkSession
-    :return: The inpatients mitigators data
+    :return: The inpatients TPMAs data
     :rtype: DataFrame
     """
 
-    # general los needs to be union'd into the mitigators as we do not create the row in the
-    # mitigators table - they are generated at model runtime. but for inputs, we need to create
-    # them here
+    # general los needs to be union'd into the tpmas as we do not create the row in the  tpmas table
+    # - they are generated at model runtime. but for inputs, we need to create them here
     general_los_df = (
         get_ip_df(spark)
         # only include electives and emergencies (not all non-elective)
@@ -51,6 +50,9 @@ def get_ip_mitigators(spark: SparkSession) -> DataFrame:
             F.col("provider"),
             F.col("epikey"),
             F.lit("efficiency").alias("type"),
+            F.when(F.col("group") == "elective", "IP-EF-020")
+            .otherwise("IP-EF-021")
+            .alias("tpma_code"),
             F.concat(
                 F.lit("general_los_reduction_"),
                 F.when(F.col("group") == "elective", "elective").otherwise("emergency"),
@@ -59,12 +61,25 @@ def get_ip_mitigators(spark: SparkSession) -> DataFrame:
         )
     )
 
-    mitigators_df = spark.read.table(table_names.raw_data_apc_mitigators)
+    tpmas_df = spark.read.table(table_names.raw_data_apc_tpmas)
 
-    return DataFrame.unionByName(mitigators_df, general_los_df)
+    return DataFrame.unionByName(tpmas_df, general_los_df)
 
 
-_IP_AGE_SEX_DF_CACHE = {}
+def get_ip_tpmas(spark: SparkSession) -> DataFrame:
+    TMP_TABLE_NAME = "ip_tpmas"
+
+    if not spark.catalog.tableExists(f"global_temp.{TMP_TABLE_NAME}"):
+        logger.info("Creating IP tpma table cache")
+
+        df = _get_ip_tpmas(spark)
+        df.createOrReplaceGlobalTempView(TMP_TABLE_NAME)
+        df.count()  # trigger the table to be materialised
+
+        logger.info("Created IP tpma table cache")
+
+    logger.info("Using IP tpma table cache")
+    return spark.table(f"global_temp.{TMP_TABLE_NAME}")
 
 
 def get_ip_age_sex_data(spark: SparkSession, geography_column: str) -> DataFrame:
@@ -77,30 +92,35 @@ def get_ip_age_sex_data(spark: SparkSession, geography_column: str) -> DataFrame
     :return: The inpatients age/sex data
     :rtype: DataFrame
     """
+    TMP_TABLE_NAME = f"ip_{geography_column}_age_sex"
 
-    if geography_column in _IP_AGE_SEX_DF_CACHE:
-        logger.info("Using cached IP age sex data for %s", geography_column)
-        return _IP_AGE_SEX_DF_CACHE[geography_column]
+    if not spark.catalog.tableExists(f"global_temp.{TMP_TABLE_NAME}"):
+        logger.info("Creating IP age sex table cache")
 
-    logger.info("Creating IP age sex data for %s", geography_column)
-    _IP_AGE_SEX_DF_CACHE[geography_column] = df = (
-        get_ip_df(spark)
-        .fillna("unknown", [geography_column])
-        .join(
-            get_ip_mitigators(spark),
-            [
-                "fyear",
-                "provider",  # join on "provider" column, not geography_column
-                "epikey",
-            ],
-            "inner",
+        df = (
+            get_ip_df(spark)
+            .fillna("unknown", [geography_column])
+            .join(
+                get_ip_tpmas(spark),
+                [
+                    "fyear",
+                    "provider",  # join on "provider" column, not geography_column
+                    "epikey",
+                ],
+                "inner",
+            )
+            .groupBy(
+                "fyear", "age", "sex", geography_column, "type", "tpma_code", "strategy"
+            )
+            .agg(F.sum("sample_rate").alias("n"), F.sum("speldur").alias("speldur"))
+            .persist()
         )
-        .groupBy("fyear", "age", "sex", geography_column, "type", "strategy")
-        .agg(F.sum("sample_rate").alias("n"), F.sum("speldur").alias("speldur"))
-        .persist()
-    )
 
-    df.count()  # materialise the cache
-    logger.info("Materialised IP age sex data for %s", geography_column)
+        df.createOrReplaceGlobalTempView(TMP_TABLE_NAME)
 
-    return df
+        df.count()  # trigger the table to be materialised
+
+        logger.info("Created IP age sex table cache")
+
+    logger.info("Using IP age sex table cache")
+    return spark.table(f"global_temp.{TMP_TABLE_NAME}")
