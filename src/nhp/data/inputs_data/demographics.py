@@ -47,8 +47,8 @@ def _save_csv(df: DataFrame, geography_column: str, path: str) -> None:
     logger.info("Finished saving csv files for %s", path)
 
 
-def extract_provider_demographic_factors(path: str, spark: SparkSession) -> None:
-    """Extract Demographic Factors data
+def extract_provider_population(path: str, spark: SparkSession) -> None:
+    """Extract Provider Population data
 
     :param path: the path to save the extracted data
     :type path: str
@@ -108,8 +108,8 @@ def _transform_demographics_table(df: DataFrame, geography_column: str) -> DataF
     )
 
 
-def extract_lad23_demographics(path: str, spark: SparkSession) -> None:
-    """Extract LAD23 Demographics data
+def extract_lad23_population(path: str, spark: SparkSession) -> None:
+    """Extract LAD23 Population data
 
     :param path: the path to save the extracted data
     :type path: str
@@ -147,8 +147,8 @@ def extract_lad23_births(path: str, spark: SparkSession) -> None:
     _save_csv(df, "lad23cd", f"{path}/demographics")
 
 
-def extract_icb_demographics(path: str, spark: SparkSession) -> None:
-    """Extract ICB Demographics data
+def extract_icb_population(path: str, spark: SparkSession) -> None:
+    """Extract ICB Population data
 
     :param path: the path to save the extracted data
     :type path: str
@@ -188,14 +188,28 @@ def extract_icb_births(path: str, spark: SparkSession) -> None:
     _save_csv(df, "icb", f"{path}/demographics")
 
 
-def main() -> None:
-    geography_column = sys.argv[1]
+def extract_demographics(geography_column: str, spark: SparkSession) -> None:
+
     assert geography_column in ["provider", "lad23cd", "icb"], (
         "invalid geography_column"
     )
 
     path = f"{table_names.inputs_save_path}/{geography_column}"
 
+    if geography_column == "provider":
+        extract_provider_population(path, spark)
+        extract_provider_birth_factors(path, spark)
+        extract_provider_catchments(path, spark)
+    elif geography_column == "icb":
+        extract_icb_population(path, spark)
+        extract_icb_births(path, spark)
+    elif geography_column == "lad23cd":
+        extract_lad23_population(path, spark)
+        extract_lad23_births(path, spark)
+
+
+def main() -> None:
+    geography_column = sys.argv[1]
     spark = get_spark()
 
     logging.basicConfig(
@@ -205,13 +219,4 @@ def main() -> None:
     )
     logging.getLogger("py4j").setLevel(logging.WARNING)
 
-    if geography_column == "provider":
-        extract_provider_demographic_factors(path, spark)
-        extract_provider_birth_factors(path, spark)
-        extract_provider_catchments(path, spark)
-    elif geography_column == "icb":
-        extract_icb_demographics(path, spark)
-        extract_icb_births(path, spark)
-    elif geography_column == "lad23cd":
-        extract_lad23_demographics(path, spark)
-        extract_lad23_births(path, spark)
+    extract_demographics(geography_column, spark)
