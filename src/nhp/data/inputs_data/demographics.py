@@ -26,7 +26,8 @@ PROJECTION_YEAR = 2022
 
 
 def _save_csv(df: DataFrame, geography_column: str, path: str) -> None:
-    gdf = df.toPandas().groupby(["fyear", geography_column, "variant"], dropna=True)
+    grouping_cols = ["fyear", geography_column, "variant"]
+    gdf = df.toPandas().groupby(grouping_cols, dropna=True)
 
     logger.info("Saving csv files to %s", path)
 
@@ -41,7 +42,9 @@ def _save_csv(df: DataFrame, geography_column: str, path: str) -> None:
         os.makedirs(directory, exist_ok=True)
         file = f"{directory}/{variant}.csv"
 
-        partition_df.to_csv(file, index=False)
+        partition_df.drop(columns=grouping_cols).sort_values(["sex", "age"]).to_csv(
+            file, index=False
+        )
         logger.info("* saved %s", file.removeprefix(path))
 
     logger.info("Finished saving csv files for %s", path)
