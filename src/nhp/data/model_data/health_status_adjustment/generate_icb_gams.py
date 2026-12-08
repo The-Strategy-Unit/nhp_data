@@ -93,7 +93,7 @@ def _get_data(spark: SparkSession, save_path: str, years: list[int]) -> DataFram
             + ", ".join([f"'{y}', `{y}`" for y in years])
             + ") as (fyear, pop)",
         )
-        .filter(F.col("base_fyear") == F.col("fyear"))
+        .filter(F.col("base_fyear").cast("string").substr(0, 4) == F.col("fyear"))
         .drop("base_fyear")
         .withColumn("fyear", F.col("fyear").cast("int"))
         .join(

@@ -104,7 +104,7 @@ def _transform_demographics_table(df: DataFrame, geography_column: str) -> DataF
         .filter(F.col("projection").isin(PROJECTIONS_TO_INCLUDE))
         .filter(F.col("year").between(DEMOGRAPHICS_MIN_YEAR, DEMOGRAPHICS_MAX_YEAR))
         .withColumnRenamed("projection", "variant")
-        .selectExpr("*", "explode(array(2023, 2024)) as fyear")
+        .selectExpr("*", "explode(array(202324, 202425)) as fyear")
         .groupBy("fyear", "variant", geography_column, "sex", "age")
         .pivot("year")
         .agg(F.sum("value"))
@@ -127,7 +127,7 @@ def extract_lad23_population(path: str, spark: SparkSession) -> None:
         "lad23cd",
     )
 
-    _save_csv(df, "lad23cd", f"{path}/demographics")
+    _save_csv(df, "lad23cd", f"{path}/demographics/population")
 
 
 def extract_lad23_births(path: str, spark: SparkSession) -> None:
@@ -147,7 +147,7 @@ def extract_lad23_births(path: str, spark: SparkSession) -> None:
         "lad23cd",
     )
 
-    _save_csv(df, "lad23cd", f"{path}/demographics")
+    _save_csv(df, "lad23cd", f"{path}/demographics/births")
 
 
 def extract_icb_population(path: str, spark: SparkSession) -> None:
@@ -167,7 +167,7 @@ def extract_icb_population(path: str, spark: SparkSession) -> None:
         "icb",
     )
 
-    _save_csv(df, "icb", f"{path}/demographics")
+    _save_csv(df, "icb", f"{path}/demographics/population")
 
 
 def extract_icb_births(path: str, spark: SparkSession) -> None:
@@ -188,7 +188,7 @@ def extract_icb_births(path: str, spark: SparkSession) -> None:
         "icb",
     )
 
-    _save_csv(df, "icb", f"{path}/demographics")
+    _save_csv(df, "icb", f"{path}/demographics/births")
 
 
 def extract_demographics(geography_column: str, spark: SparkSession) -> None:
