@@ -2,6 +2,7 @@ resources:
   jobs:
     Generate_NHP_Data_Inputs:
       name: "Generate NHP Data (Inputs)"
+      max_concurrent_runs: 3
       tasks:
         - task_key: run_inputs_data
           condition_task:
