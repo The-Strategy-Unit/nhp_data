@@ -121,7 +121,7 @@ def extract_lad23_population(path: str, spark: SparkSession) -> None:
     """
     la_lookup = spark.read.table(
         table_names.reference_lad22_to_lad23
-    ).withColumnRenamed("lad22cd", "lad22cd")
+    ).withColumnRenamed("lad22cd", "area_code")
     df = _transform_demographics_table(
         spark.read.table(table_names.population_projections_demographics)
         .join(la_lookup, "area_code", "inner")
@@ -142,7 +142,7 @@ def extract_lad23_births(path: str, spark: SparkSession) -> None:
     """
     la_lookup = spark.read.table(
         table_names.reference_lad22_to_lad23
-    ).withColumnRenamed("lad22cd", "lad22cd")
+    ).withColumnRenamed("lad22cd", "area_code")
 
     df = _transform_demographics_table(
         spark.read.table(table_names.population_projections_births)
@@ -166,7 +166,7 @@ def extract_icb_population(path: str, spark: SparkSession) -> None:
     icb_catchments = spark.read.table(table_names.reference_icb_catchments)
     la_lookup = spark.read.table(
         table_names.reference_lad22_to_lad23
-    ).withColumnRenamed("lad22cd", "lad22cd")
+    ).withColumnRenamed("lad22cd", "area_code")
 
     df = _transform_demographics_table(
         spark.read.table(table_names.population_projections_demographics)
@@ -192,10 +192,16 @@ def extract_icb_births(path: str, spark: SparkSession) -> None:
     :type spark: SparkSession
     """
     icb_catchments = spark.read.table(table_names.reference_icb_catchments)
+    la_lookup = spark.read.table(
+        table_names.reference_lad22_to_lad23
+    ).withColumnRenamed("lad22cd", "area_code")
 
     df = _transform_demographics_table(
         spark.read.table(table_names.population_projections_births)
-        .join(icb_catchments, on="area_code", how="inner")
+        .join(la_lookup, "area_code", "inner")
+        .join(
+            icb_catchments, on=[F.col("lad23cd") == F.col("icb.area_code")], how="inner"
+        )
         .withColumn("value", F.col("value") * F.col("pcnt"))
         .withColumn("sex", F.lit("2")),
         "icb",
