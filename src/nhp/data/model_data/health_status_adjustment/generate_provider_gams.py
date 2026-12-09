@@ -50,16 +50,22 @@ def _get_data(spark: SparkSession, save_path: str, years: list[int]) -> DataFram
     )
 
     # load the demographics data
+    demog_partition = lambda n: F.regexp_extract(
+        "_metadata.file_path", r"(\d{6})/([A-Z0-9]+)(?=/migration_category.csv$)", n
+    )
     demog = (
-        spark.read.parquet(
-            f"{table_names.inputs_save_path}/provider/demographic_factors.parquet"
+        spark.read.option("header", True)
+        .option("inferSchema", True)
+        .csv(
+            f"{table_names.inputs_save_path}/provider/demographics/population/*/*/migration_category.csv"
         )
-        .filter(F.col("variant") == "migration_category")
+        .withColumn("fyear", demog_partition(1))
+        .withColumn("dataset", demog_partition(2))
         .filter(F.col("age") >= 18)
         .selectExpr(
             "age",
             "sex",
-            "provider as dataset",
+            "dataset",
             "fyear as base_fyear",
             f"stack({len(years)}, "
             + ", ".join([f"'{y}', `{y}`" for y in years])

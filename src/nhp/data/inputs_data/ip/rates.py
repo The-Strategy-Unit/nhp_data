@@ -9,6 +9,7 @@ from pyspark.sql import functions as F
 from nhp.data.inputs_data.direct_standardisation import directly_standardise
 from nhp.data.inputs_data.helpers import complete_age_sex_rows
 from nhp.data.inputs_data.ip import get_ip_age_sex_data
+from nhp.data.reference.icb_catchments import get_pop_by_icb
 from nhp.data.reference.population_by_lsoa21 import get_pop_by_lad23
 from nhp.data.reference.provider_catchments import get_pop_by_provider
 from nhp.data.table_names import table_names
@@ -28,6 +29,8 @@ def get_population(spark: SparkSession, geography_column: str) -> DataFrame:
     match geography_column:
         case "lad23cd":
             df = get_pop_by_lad23(spark)
+        case "icb":
+            df = get_pop_by_icb(spark)
         case "provider":
             df = get_pop_by_provider(spark)
         case _:

@@ -72,9 +72,17 @@ def _get_data(spark: SparkSession, save_path: str, years: list[int]) -> DataFram
     )
 
     # load the demographics data
+    demog_partition = lambda n: F.regexp_extract(
+        "_metadata.file_path", r"(\d{6})/([A-Z0-9]+)(?=/migration_category.csv$)", n
+    )
     demog = (
-        _create_icb_population_projections(spark)
-        .filter(F.col("variant") == "migration_category")
+        spark.read.option("header", True)
+        .option("inferSchema", True)
+        .csv(
+            f"{table_names.inputs_save_path}/icb/demographics/population/*/*/migration_category.csv"
+        )
+        .withColumn("fyear", demog_partition(1))
+        .withColumn("icb", demog_partition(2))
         .filter(F.col("age") >= 18)
         .selectExpr(
             "age",
@@ -85,7 +93,7 @@ def _get_data(spark: SparkSession, save_path: str, years: list[int]) -> DataFram
             + ", ".join([f"'{y}', `{y}`" for y in years])
             + ") as (fyear, pop)",
         )
-        .filter(F.col("base_fyear") == F.col("fyear"))
+        .filter(F.col("base_fyear").cast("string").substr(0, 4) == F.col("fyear"))
         .drop("base_fyear")
         .withColumn("fyear", F.col("fyear").cast("int"))
         .join(
