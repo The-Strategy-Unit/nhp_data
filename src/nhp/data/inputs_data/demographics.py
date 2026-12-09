@@ -200,7 +200,9 @@ def extract_icb_births(path: str, spark: SparkSession) -> None:
         spark.read.table(table_names.population_projections_births)
         .join(la_lookup, "area_code", "inner")
         .join(
-            icb_catchments, on=[F.col("lad23cd") == F.col("icb.area_code")], how="inner"
+            icb_catchments.alias("icb"),
+            on=[F.col("lad23cd") == F.col("icb.area_code")],
+            how="inner",
         )
         .withColumn("value", F.col("value") * F.col("pcnt"))
         .withColumn("sex", F.lit("2")),
