@@ -119,11 +119,13 @@ def extract_lad23_population(path: str, spark: SparkSession) -> None:
     :param spark: the spark session to use
     :type spark: SparkSession
     """
-
+    la_lookup = spark.read.table(
+        table_names.reference_lad22_to_lad23
+    ).withColumnRenamed("lad22cd", "lad22cd")
     df = _transform_demographics_table(
         spark.read.table(table_names.population_projections_demographics)
-        .filter(F.col("area_code").startswith("E"))
-        .withColumnRenamed("area_code", "lad23cd"),
+        .join(la_lookup, "area_code", "inner")
+        .filter(F.col("area_code").startswith("E")),
         "lad23cd",
     )
 
@@ -138,11 +140,14 @@ def extract_lad23_births(path: str, spark: SparkSession) -> None:
     :param spark: the spark session to use
     :type spark: SparkSession
     """
+    la_lookup = spark.read.table(
+        table_names.reference_lad22_to_lad23
+    ).withColumnRenamed("lad22cd", "lad22cd")
 
     df = _transform_demographics_table(
         spark.read.table(table_names.population_projections_births)
         .filter(F.col("area_code").startswith("E"))
-        .withColumnRenamed("area_code", "lad23cd")
+        .join(la_lookup, "area_code", "inner")
         .withColumn("sex", F.lit("2")),
         "lad23cd",
     )
@@ -159,10 +164,18 @@ def extract_icb_population(path: str, spark: SparkSession) -> None:
     :type spark: SparkSession
     """
     icb_catchments = spark.read.table(table_names.reference_icb_catchments)
+    la_lookup = spark.read.table(
+        table_names.reference_lad22_to_lad23
+    ).withColumnRenamed("lad22cd", "lad22cd")
 
     df = _transform_demographics_table(
         spark.read.table(table_names.population_projections_demographics)
-        .join(icb_catchments, on="area_code", how="inner")
+        .join(la_lookup, "area_code", "inner")
+        .join(
+            icb_catchments.alias("icb"),
+            on=[F.col("lad23cd") == F.col("icb.area_code")],
+            how="inner",
+        )
         .withColumn("value", F.col("value") * F.col("pcnt")),
         "icb",
     )
