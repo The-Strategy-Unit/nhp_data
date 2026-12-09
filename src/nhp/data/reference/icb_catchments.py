@@ -85,7 +85,7 @@ def get_pop_by_icb(spark: SparkSession) -> DataFrame:
         icb_catchments.withColumnRenamed("area_code", "lad23cd")
         .join(lad23_population, "lad23cd")
         .groupBy("fyear", "icb", "age", "sex")
-        .agg(F.sum("population").alias("population"))
+        .agg(F.sum(F.col("population") * F.col("pcnt")).alias("population"))
     )
 
 
