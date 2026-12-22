@@ -41,7 +41,7 @@ def create_pop_by_lsoa21(spark: SparkSession, table: str) -> None:
         ("Mid-2015 to mid-2018", [2015, 2016, 2017, 2018]),
         ("Mid-2019 to mid-2022", [2019, 2020, 2021]),
         (
-            "Mid-2025 including revised mid-2022 to mid-2024 (Dec 2026) edition of this dataset",
+            "Mid-2025 including revised mid-2022 to mid-2024",
             [2022, 2023, 2024, 2025],
         ),
     ]:
