@@ -237,6 +237,7 @@ def get_ecds_data(spark: SparkSession) -> DataFrame:
                 F.lit("01"),
             ),
         )
+        .filter(F.col("aedepttype").isin(["01", "02", "03", "04", "05"]))
         .select(
             F.col("ec_ident").cast("string").alias("key"),
             F.lit("ecds").alias("data_source"),
