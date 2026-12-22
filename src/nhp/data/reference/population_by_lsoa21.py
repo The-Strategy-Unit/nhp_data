@@ -40,7 +40,10 @@ def create_pop_by_lsoa21(spark: SparkSession, table: str) -> None:
         ("Mid-2011 to mid-2014", [2011, 2012, 2013, 2014]),
         ("Mid-2015 to mid-2018", [2015, 2016, 2017, 2018]),
         ("Mid-2019 to mid-2022", [2019, 2020, 2021]),
-        ("Mid-2022 revised (Nov 2025) to mid-2024", [2022, 2023, 2024]),
+        (
+            "Mid-2025 including revised mid-2022 to mid-2024 (Dec 2026) edition of this dataset",
+            [2022, 2023, 2024, 2025],
+        ),
     ]:
         print(f"Processing file: {file_title}")
         file_link = soup.find(
