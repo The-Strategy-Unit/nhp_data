@@ -229,6 +229,14 @@ def get_ecds_data(spark: SparkSession) -> DataFrame:
             "primary_treatment",
             F.regexp_extract(F.col("Der_EC_Treatment_All"), "^(\\d+),", 1),
         )
+        .withColumn(
+            "aedepttype",
+            # replace "99" with null, then default to "01" if null
+            F.coalesce(
+                F.nullif(F.col("ec_department_type"), F.lit("99")),
+                F.lit("01"),
+            ),
+        )
         .select(
             F.col("ec_ident").cast("string").alias("key"),
             F.lit("ecds").alias("data_source"),
@@ -242,7 +250,7 @@ def get_ecds_data(spark: SparkSession) -> DataFrame:
             F.col("imd_quintile"),
             F.col("Ethnic_Category").alias("ethnos"),
             F.col("der_provider_site_code").alias("sitetret"),
-            F.col("ec_department_type").alias("aedepttype"),
+            F.col("aedepttype"),
             F.col("ec_attendancecategory").alias("attendance_category"),
             F.col("arrival_date").cast("date").alias("arrival_date"),
             F.col("acuity"),
