@@ -33,10 +33,6 @@ class PopulationEstimates:
             file_title: self.download_pop_file(file_title)
             for file_title in self.files_to_years
         }
-        self.dfs = {
-            year: self.process_year(year, file_title)
-            for year, file_title in self.year_to_file.items()
-        }
 
     def fetch_soup(self):
         url = "/".join(  # noqa: FLY002
@@ -53,12 +49,6 @@ class PopulationEstimates:
         resp.raise_for_status()
 
         return BeautifulSoup(resp.text, "html.parser")
-
-    @property
-    def data(self):
-        if not self.dfs:
-            raise ValueError("No data has been downloaded yet.")
-        return pd.concat(self.dfs, ignore_index=True)
 
     @staticmethod
     def year_to_fyear(year):
@@ -83,25 +73,27 @@ class PopulationEstimates:
 
     def process_year(self, year: int, file_title: str) -> pd.DataFrame:
         logger.info("Processing year: %s", year)
-        file = io.BytesIO(self.pop_files[file_title])
-        return (
-            pd.read_excel(file, sheet_name=f"Mid-{year} LSOA 2021", skiprows=3)
-            .rename(columns={"LSOA 2021 Code": "lsoa21cd"})
-            .rename(
-                columns=lambda col: (
-                    m.group(1) if (m := re.match(r"^([FM]\d{1,2}).*$", col)) else col
+        with io.BytesIO(self.pop_files[file_title]) as file:
+            return (
+                pd.read_excel(file, sheet_name=f"Mid-{year} LSOA 2021", skiprows=3)
+                .rename(columns={"LSOA 2021 Code": "lsoa21cd"})
+                .rename(
+                    columns=lambda col: (
+                        m.group(1)
+                        if (m := re.match(r"^([FM]\d{1,2}).*$", col))
+                        else col
+                    )
                 )
+                .melt(
+                    id_vars="lsoa21cd",
+                    value_vars=[f"{s}{i}" for s in "FM" for i in range(91)],
+                    var_name="sex_age",
+                    value_name="population",
+                )
+                .assign(
+                    sex=lambda x: np.where(x["sex_age"].str[0] == "M", 1, 2),
+                    age=lambda x: x["sex_age"].str[1:].astype("int"),
+                    fyear=self.year_to_fyear(year),
+                )
+                .drop(columns=["sex_age"])
             )
-            .melt(
-                id_vars="lsoa21cd",
-                value_vars=[f"{s}{i}" for s in "FM" for i in range(91)],
-                var_name="sex_age",
-                value_name="population",
-            )
-            .assign(
-                sex=lambda x: np.where(x["sex_age"].str[0] == "M", 1, 2),
-                age=lambda x: x["sex_age"].str[1:].astype("int"),
-                fyear=self.year_to_fyear(year),
-            )
-            .drop(columns=["sex_age"])
-        )

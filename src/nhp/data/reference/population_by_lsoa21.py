@@ -8,9 +8,15 @@ from nhp.data.table_names import table_names
 
 
 def create_pop_by_lsoa21(spark: SparkSession, table: str) -> None:
-    population_estimates = spark.createDataFrame(PopulationEstimates().data)
+    population_estimates = PopulationEstimates()
 
-    population_estimates.repartition(1).write.mode("overwrite").saveAsTable(table)
+    spark.sql(f"DROP TABLE IF EXISTS {table}")
+
+    for year, file_title in population_estimates.year_to_file.items():
+        df = population_estimates.process_year(year, file_title)
+        df = spark.createDataFrame(df).repartition(1)
+
+        df.write.mode("append").saveAsTable(table)
 
 
 def get_pop_by_lsoa21(spark: SparkSession, overwrite: bool = False) -> DataFrame:
