@@ -7,8 +7,8 @@ from nhp.data.table_names import table_names
 
 def get_hes_apc(spark):
     df = spark.read.table(table_names.source_apc)
-    # remove incomplete episodes
-    df = df.filter(F.col("FCE") == 1)
+    # only keep finished episodes - don't use FCE, this will be 0 for classpat 3/4
+    df = df.filter(F.col("EPISTAT") == 3)
     # all columns to lower case
     df = df.select([F.col(c).alias(c.lower()) for c in df.columns])
     # remove the _derived suffix
