@@ -31,6 +31,17 @@ def get_ecds_data(spark: SparkSession) -> DataFrame:
 
     df = df.select([F.col(c).alias(c.lower()) for c in df.columns])
 
+    # handle the A&E department type column and filter to only include data that
+    # we want
+    df = df.withColumn(
+        "aedepttype",
+        # replace "99" with null, then default to "01" if null
+        F.coalesce(
+            F.nullif(F.col("ec_department_type"), F.lit("99")),
+            F.lit("01"),
+        ),
+    ).filter(F.col("aedepttype").isin(["01", "02", "03", "04", "05"]))
+
     # Add IMD fields
     imd_lookup = (
         spark.read.table(table_names.reference_lsoa11_to_imd19)
@@ -229,15 +240,6 @@ def get_ecds_data(spark: SparkSession) -> DataFrame:
             "primary_treatment",
             F.regexp_extract(F.col("Der_EC_Treatment_All"), "^(\\d+),", 1),
         )
-        .withColumn(
-            "aedepttype",
-            # replace "99" with null, then default to "01" if null
-            F.coalesce(
-                F.nullif(F.col("ec_department_type"), F.lit("99")),
-                F.lit("01"),
-            ),
-        )
-        .filter(F.col("aedepttype").isin(["01", "02", "03", "04", "05"]))
         .select(
             F.col("ec_ident").cast("string").alias("key"),
             F.lit("ecds").alias("data_source"),
