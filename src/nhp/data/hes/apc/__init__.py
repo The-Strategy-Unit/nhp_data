@@ -18,7 +18,7 @@ def get_hes_apc(spark):
         df,
     )
     # recreate fyear - some rows don't have fyear (earlier than 2013)
-    df = df.withColumn("fyear", F.col("period").substr(3, 6).cast("int"))
+    df = df.withColumn("fyear", F.col("period").substr(3, 4).cast("int"))
     # filter to only include from 2007
     df = df.filter(F.col("fyear") >= 2007)
     # convert fyear
