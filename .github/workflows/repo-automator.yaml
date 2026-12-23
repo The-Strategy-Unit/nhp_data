@@ -1,0 +1,50 @@
+name: Repo Automator
+
+on:
+  pull_request_target:
+    types:
+      - opened
+      - edited
+      - reopened
+      - synchronize
+      - ready_for_review
+    branches:
+      - main
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+jobs:
+  automate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Repo Automator
+        uses: 10up/action-repo-automator@2.3.0
+        with:
+          assign-pr: true
+          assign-issues: true
+          # TODO: this is documented as an input, but isn't exposed
+          # add-milestone: true
+
+          # Disable all validation
+          validate-description: false
+          validate-changelog: false
+          validate-credits: false
+
+          # Disable comments and welcome messages
+          comment-template: false
+          conflict-comment: false
+          issue-welcome-message: false
+          pr-welcome-message: false
+          issue-comment: false
+          pr-comment: false
+
+          # Labels
+          fail-label: false
+          pass-label: false
+          conflict-label: false
+
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
