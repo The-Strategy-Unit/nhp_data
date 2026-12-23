@@ -15,6 +15,11 @@ updates:
         patterns:
           - "*"
 
+    ignore:
+      - dependency-name: "databricks-connect"
+      - dependency-name: "pandas"
+      - dependency-name: "pyspark"
+
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
