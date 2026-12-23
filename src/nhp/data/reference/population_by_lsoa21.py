@@ -1,3 +1,6 @@
+import logging
+import sys
+
 from pyspark.sql import DataFrame, SparkSession
 from pyspark.sql import functions as F
 
@@ -49,6 +52,12 @@ def get_pop_by_lad23(spark: SparkSession, overwrite: bool = False) -> DataFrame:
 
 
 def main():
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s %(levelname)s %(name)s - %(message)s",
+        handlers=[logging.StreamHandler(sys.stderr)],
+    )
+
     spark = get_spark()
 
     get_pop_by_lsoa21(spark)
