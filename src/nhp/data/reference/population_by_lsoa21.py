@@ -40,7 +40,10 @@ def create_pop_by_lsoa21(spark: SparkSession, table: str) -> None:
         ("Mid-2011 to mid-2014", [2011, 2012, 2013, 2014]),
         ("Mid-2015 to mid-2018", [2015, 2016, 2017, 2018]),
         ("Mid-2019 to mid-2022", [2019, 2020, 2021]),
-        ("Mid-2022 revised (Nov 2025) to mid-2024", [2022, 2023, 2024]),
+        (
+            "Mid-2025 including revised mid-2022 to mid-2024",
+            [2022, 2023, 2024, 2025],
+        ),
     ]:
         print(f"Processing file: {file_title}")
         file_link = soup.find(
@@ -81,9 +84,9 @@ def create_pop_by_lsoa21(spark: SparkSession, table: str) -> None:
             )
 
 
-def get_pop_by_lsoa21(spark: SparkSession) -> DataFrame:
+def get_pop_by_lsoa21(spark: SparkSession, overwrite: bool = False) -> DataFrame:
     table = table_names.reference_pop_by_lsoa21
-    if not spark.catalog.tableExists(table):
+    if not spark.catalog.tableExists(table) or overwrite:
         create_pop_by_lsoa21(spark, table)
 
     return spark.read.table(table)
@@ -101,9 +104,9 @@ def create_pop_by_lad23(spark: SparkSession) -> DataFrame:
     )
 
 
-def get_pop_by_lad23(spark: SparkSession) -> DataFrame:
+def get_pop_by_lad23(spark: SparkSession, overwrite: bool = False) -> DataFrame:
     table = table_names.reference_pop_by_lad23
-    if not spark.catalog.tableExists(table):
+    if not spark.catalog.tableExists(table) or overwrite:
         df = create_pop_by_lad23(spark)
         df.write.mode("overwrite").saveAsTable(table)
 
@@ -113,4 +116,5 @@ def get_pop_by_lad23(spark: SparkSession) -> DataFrame:
 def main():
     spark = get_spark()
 
+    get_pop_by_lsoa21(spark)
     get_pop_by_lad23(spark)

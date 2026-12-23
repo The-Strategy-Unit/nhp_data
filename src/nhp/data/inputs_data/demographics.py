@@ -104,7 +104,7 @@ def _transform_demographics_table(df: DataFrame, geography_column: str) -> DataF
         .filter(F.col("projection").isin(PROJECTIONS_TO_INCLUDE))
         .filter(F.col("year").between(DEMOGRAPHICS_MIN_YEAR, DEMOGRAPHICS_MAX_YEAR))
         .withColumnRenamed("projection", "variant")
-        .selectExpr("*", "explode(array(202324, 202425)) as fyear")
+        .selectExpr("*", "explode(array(202324, 202425, 202526)) as fyear")
         .groupBy("fyear", "variant", geography_column, "sex", "age")
         .pivot("year")
         .agg(F.sum("value"))
