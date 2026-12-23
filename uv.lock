@@ -734,7 +734,7 @@ wheels = [
 
 [[package]]
 name = "databricks-connect"
-version = "18.3.10"
+version = "19.4.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "databricks-sdk" },
@@ -751,7 +751,7 @@ dependencies = [
     { name = "zstandard" },
 ]
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/79/39/57134c72e1b87094a635874cfa33730d85d3e2e174b36676df9258bebb18/databricks_connect-18.3.10-py2.py3-none-any.whl", hash = "sha256:410deef1aa73763e482d4908a63bda6297d49f891e3183f06242fe8e3fbfd466", size = 3036633, upload-time = "2026-12-19T01:47:25.153Z" },
+    { url = "https://files.pythonhosted.org/packages/6c/ee/cd7e04585f40b9ef7e1271d0348860686b218af3b5876d773ceeb36aac35/databricks_connect-19.4.0-py2.py3-none-any.whl", hash = "sha256:42ffe660eabea050a6f5d10c2bc18122e2c2ff2e5eb51416879cc90d8e7aac61", size = 3397236, upload-time = "2026-11-20T21:24:00.38Z" },
 ]
 
 [[package]]
@@ -1824,12 +1824,12 @@ requires-dist = [
     { name = "azure-storage-blob", specifier = ">=12.28.0" },
     { name = "azure-storage-file-datalake", specifier = ">=12.23.0" },
     { name = "beautifulsoup4", specifier = ">=4.13.4" },
-    { name = "databricks-connect", specifier = "~=18.3.0" },
+    { name = "databricks-connect", specifier = "~=19.4.0" },
     { name = "mlflow", specifier = ">=3.3.2" },
     { name = "openpyxl", specifier = ">=3.1.5" },
     { name = "pandas", specifier = "~=2.2.3" },
     { name = "pygam", specifier = ">=0.9.1" },
-    { name = "pyspark", specifier = "~=4.1.0" },
+    { name = "pyspark", specifier = "~=4.3.0" },
     { name = "statsmodels", specifier = ">=0.14.5" },
     { name = "tqdm", specifier = ">=4.67.1" },
     { name = "xlrd", specifier = ">=2.0.2" },
@@ -2498,12 +2498,12 @@ wheels = [
 
 [[package]]
 name = "pyspark"
-version = "4.1.4"
+version = "4.3.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "py4j" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/98/d6/46ba9775802e578eb853bca200bf079327a2e8bb801684913041400ee287/pyspark-4.1.4.tar.gz", hash = "sha256:bcbd5e18690cf79d438e97210ad06fb8d451a251bb77becc2b0418868d2acd73", size = 455589214, upload-time = "2026-10-27T18:17:29.272Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/46/b2/4e28aaffe28db4745ac5df3ee9115719c1b5da5cce4106bee99c82d1eb2c/pyspark-4.3.0.tar.gz", hash = "sha256:e8c517948eff7088a7aa07449aa8eafa4a15a8d50319de2525a6fd26622476c6", size = 455910862, upload-time = "2026-10-30T15:30:57.079Z" }
 
 [[package]]
 name = "python-dateutil"

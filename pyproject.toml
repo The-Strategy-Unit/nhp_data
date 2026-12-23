@@ -9,12 +9,12 @@ dependencies = [
   "azure-storage-blob>=12.28.0",
   "azure-storage-file-datalake>=12.23.0",
   "beautifulsoup4>=4.13.4",
-  "databricks-connect~=18.3.0",
+  "databricks-connect~=19.4.0",
   "mlflow>=3.3.2",
   "openpyxl>=3.1.5",
   "pandas~=2.2.3",
   "pygam>=0.9.1",
-  "pyspark~=4.1.0",
+  "pyspark~=4.3.0",
   "statsmodels>=0.14.5",
   "tqdm>=4.67.1",
   "xlrd>=2.0.2",
@@ -35,7 +35,7 @@ where = ["src"]
 "nhp.data.raw_data.tpmas.reference_data" = ["*.json", "*.csv"]
 
 [build-system]
-requires = ["setuptools>=80", "setuptools-scm>=8", "wheel"]
+requires = ["setuptools>=80", "setuptools-scm>=10.3.4", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [tool.ruff]
