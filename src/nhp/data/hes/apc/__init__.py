@@ -6,7 +6,7 @@ from nhp.data.table_names import table_names
 
 
 def get_hes_apc(spark):
-    df = spark.read.table(table_names.source_apc).filter(F.col("fyear").isNotNull())
+    df = spark.read.table(table_names.source_apc)
     # remove incomplete episodes
     df = df.filter(F.col("FCE") == 1)
     # all columns to lower case
