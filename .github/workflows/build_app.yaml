@@ -55,7 +55,7 @@ jobs:
           path: dist
 
       - name: Publish to PyPI
-        uses: pypa/gh-action-pypi-publish@v1.14.0
+        uses: pypa/gh-action-pypi-publish@v1.14.3
 
   add-build-to-release:
     runs-on: ubuntu-latest
