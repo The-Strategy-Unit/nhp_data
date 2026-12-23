@@ -1,7 +1,7 @@
 name: Repo Automator
 
 on:
-  pull_request:
+  pull_request_target:
     types:
       - opened
       - edited
@@ -24,8 +24,9 @@ jobs:
         uses: 10up/action-repo-automator@2.3.0
         with:
           assign-pr: true
-          add-milestone: true
           assign-issues: true
+          # TODO: this is documented as an input, but isn't exposed
+          # add-milestone: true
 
           # Disable all validation
           validate-description: false
