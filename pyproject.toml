@@ -35,7 +35,7 @@ where = ["src"]
 "nhp.data.raw_data.tpmas.reference_data" = ["*.json", "*.csv"]
 
 [build-system]
-requires = ["setuptools>=80", "setuptools-scm>=8", "wheel"]
+requires = ["setuptools>=80", "setuptools-scm>=10.3.4", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [tool.ruff]
