@@ -1,20 +1,20 @@
 [project]
 name = "nhp-data"
 dynamic = ["version"]
-description = "Add your description here"
+description = "Spark Pipeline for processing NHP data"
 readme = "readme.md"
-requires-python = ">=3.12"
+requires-python = ">=3.12.3"
 dependencies = [
   "azure-identity>=1.25.3",
   "azure-storage-blob>=12.28.0",
   "azure-storage-file-datalake>=12.23.0",
   "beautifulsoup4>=4.13.4",
-  "databricks-connect>=16.4",
+  "databricks-connect~=18.3.0",
   "mlflow>=3.3.2",
   "openpyxl>=3.1.5",
-  "pandas>=2.2.3",
+  "pandas~=2.2.3",
   "pygam>=0.9.1",
-  "pyspark>=3.5.2",
+  "pyspark~=4.1.0",
   "statsmodels>=0.14.5",
   "tqdm>=4.67.1",
   "xlrd>=2.0.2",
@@ -43,9 +43,6 @@ exclude = ["**/*.pyi"]
 
 [tool.ty.src]
 exclude = ["**/*.pyi"]
-
-[tool.uv.sources]
-nhp-functional-area-mapping = { git = "https://github.com/the-strategy-unit/nhp_functional_area_mapping.git" }
 
 [project.scripts]
 aggregated_data-ecds = "nhp.data.aggregated_data.ecds:main"
